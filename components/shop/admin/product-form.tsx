@@ -1,0 +1,463 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import type {
+  ShopProduct,
+  ShopProductType,
+  ShopProductStatus,
+  ShopProductImage,
+  ShopSizeClass,
+  AttributeSchemaField,
+} from "@/types/shop";
+import { slugify } from "@/lib/shop/slugify";
+import { VariantTable, type DraftVariant } from "./variant-table";
+import { FoodBlock, type FoodProfileDraft } from "./food-block";
+import { ImageManager } from "./image-manager";
+
+interface Category {
+  id: string;
+  name: string;
+  attribute_schema: AttributeSchemaField[];
+}
+
+interface Brand {
+  id: string;
+  name: string;
+}
+
+interface Allergen {
+  id: string;
+  label: string;
+  slug: string;
+}
+
+interface Props {
+  productId?: string;
+}
+
+const PRODUCT_TYPES: ShopProductType[] = ["food", "gear", "bundle_only"];
+const STATUS_OPTIONS: ShopProductStatus[] = ["draft", "active", "archived"];
+
+export function ProductForm({ productId }: Props) {
+  const router = useRouter();
+  const isNew = !productId;
+
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugManual, setSlugManual] = useState(false);
+  const [categoryId, setCategoryId] = useState("");
+  const [brandId, setBrandId] = useState("");
+  const [productType, setProductType] = useState<ShopProductType>("food");
+  const [status, setStatus] = useState<ShopProductStatus>("draft");
+  const [shortDesc, setShortDesc] = useState("");
+  const [longDesc, setLongDesc] = useState("");
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [attributes, setAttributes] = useState<Record<string, unknown>>({});
+
+  // Food-specific product fields
+  const [allergenTags, setAllergenTags] = useState<string[]>([]);
+  const [lifeStages, setLifeStages] = useState<string[]>([]);
+  const [sizeClasses, setSizeClasses] = useState<ShopSizeClass[]>([]);
+
+  // Relations
+  const [variants, setVariants] = useState<DraftVariant[]>([]);
+  const [images, setImages] = useState<ShopProductImage[]>([]);
+  const [foodProfile, setFoodProfile] = useState<FoodProfileDraft>({});
+
+  // Reference data
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [allergens, setAllergens] = useState<Allergen[]>([]);
+
+  const [saving, setSaving] = useState(false);
+  const [savingVariants, setSavingVariants] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  const selectedCategory = categories.find(c => c.id === categoryId);
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/shop/admin/categories").then(r => r.json()),
+      fetch("/api/shop/admin/brands").then(r => r.json()),
+      fetch("/api/shop/admin/allergens").then(r => r.json()),
+    ]).then(([cats, brds, allgs]) => {
+      setCategories(cats ?? []);
+      setBrands(brds ?? []);
+      setAllergens(allgs ?? []);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!productId) return;
+    fetch(`/api/shop/admin/products/${productId}`)
+      .then(r => r.json())
+      .then((p: ShopProduct & {
+        shop_product_variants?: DraftVariant[];
+        shop_product_images?: ShopProductImage[];
+        shop_food_profiles?: FoodProfileDraft[];
+      }) => {
+        setName(p.name);
+        setSlug(p.slug);
+        setSlugManual(true);
+        setCategoryId(p.category_id ?? "");
+        setBrandId(p.brand_id ?? "");
+        setProductType(p.product_type);
+        setStatus(p.status);
+        setShortDesc(p.short_desc ?? "");
+        setLongDesc(p.long_desc ?? "");
+        setIsFeatured(p.is_featured);
+        setAttributes(p.attributes ?? {});
+        setAllergenTags(p.allergen_tags ?? []);
+        setLifeStages(p.life_stages ?? []);
+        setSizeClasses((p.size_classes ?? []) as ShopSizeClass[]);
+        setVariants(p.shop_product_variants ?? []);
+        setImages(p.shop_product_images ?? []);
+        const fp = p.shop_food_profiles?.[0];
+        if (fp) setFoodProfile(fp);
+      });
+  }, [productId]);
+
+  function handleNameChange(v: string) {
+    setName(v);
+    if (!slugManual) setSlug(slugify(v));
+  }
+
+  async function saveProduct() {
+    setSaving(true);
+    setError("");
+
+    const payload = {
+      name,
+      slug,
+      category_id: categoryId || null,
+      brand_id: brandId || null,
+      product_type: productType,
+      status,
+      short_desc: shortDesc || null,
+      long_desc: longDesc || null,
+      is_featured: isFeatured,
+      attributes,
+      allergen_tags: allergenTags,
+      life_stages: lifeStages,
+      size_classes: sizeClasses,
+    };
+
+    const url = isNew
+      ? "/api/shop/admin/products"
+      : `/api/shop/admin/products/${productId}`;
+    const method = isNew ? "POST" : "PATCH";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error ?? "Save failed");
+      setSaving(false);
+      return;
+    }
+
+    const saved = await res.json() as ShopProduct;
+
+    if (isNew) {
+      router.push(`/admin/shop/products/${saved.id}`);
+      return;
+    }
+
+    // Save food profile if food type
+    if (productType === "food" && Object.keys(foodProfile).length > 0) {
+      await fetch(`/api/shop/admin/products/${productId}/food-profile`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(foodProfile),
+      });
+    }
+
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+    setSaving(false);
+  }
+
+  async function saveVariants() {
+    if (!productId) return;
+    setSavingVariants(true);
+
+    const dirty = variants.filter(v => v._dirty);
+    for (const v of dirty) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { _dirty, id, ...fields } = v;
+      if (id) {
+        await fetch(`/api/shop/admin/products/${productId}/variants`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify([{ id, ...fields }]),
+        });
+      } else {
+        const res = await fetch(`/api/shop/admin/products/${productId}/variants`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(fields),
+        });
+        if (res.ok) {
+          const created = await res.json();
+          setVariants(prev => prev.map(pv => !pv.id && pv.label === v.label ? { ...pv, id: created.id, _dirty: false } : pv));
+        }
+      }
+    }
+
+    setVariants(prev => prev.map(v => ({ ...v, _dirty: false })));
+    setSavingVariants(false);
+  }
+
+  const isSaveReady = name.trim().length > 0 && slug.trim().length > 0;
+
+  return (
+    <div className="space-y-8">
+      {/* Basic info */}
+      <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+        <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Basic info</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Product name *
+            </label>
+            <input
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              placeholder="e.g. Royal Canin Maxi Adult"
+              value={name}
+              onChange={e => handleNameChange(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Slug *
+            </label>
+            <input
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              value={slug}
+              onChange={e => { setSlug(e.target.value); setSlugManual(true); }}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Type
+            </label>
+            <select
+              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              value={productType}
+              onChange={e => setProductType(e.target.value as ShopProductType)}
+            >
+              {PRODUCT_TYPES.map(t => (
+                <option key={t} value={t}>{t.replace(/_/g, " ")}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Category
+            </label>
+            <select
+              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              value={categoryId}
+              onChange={e => setCategoryId(e.target.value)}
+            >
+              <option value="">— none —</option>
+              {categories.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Brand
+            </label>
+            <select
+              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              value={brandId}
+              onChange={e => setBrandId(e.target.value)}
+            >
+              <option value="">— none —</option>
+              {brands.map(b => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Status
+            </label>
+            <select
+              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              value={status}
+              onChange={e => setStatus(e.target.value as ShopProductStatus)}
+            >
+              {STATUS_OPTIONS.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3 sm:col-span-2">
+            <input
+              type="checkbox"
+              id="featured"
+              checked={isFeatured}
+              onChange={e => setIsFeatured(e.target.checked)}
+              className="accent-[#00b096]"
+            />
+            <label htmlFor="featured" className="text-sm text-white/70">
+              Featured product (show in homepage highlights)
+            </label>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Short description
+            </label>
+            <input
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              placeholder="One-line summary for product cards"
+              value={shortDesc}
+              onChange={e => setShortDesc(e.target.value)}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+              Long description
+            </label>
+            <textarea
+              rows={5}
+              className="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              placeholder="Full product description shown on the product page"
+              value={longDesc}
+              onChange={e => setLongDesc(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Dynamic category attributes */}
+        {selectedCategory && selectedCategory.attribute_schema.length > 0 && (
+          <div className="mt-5 space-y-4 border-t border-white/10 pt-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">
+              {selectedCategory.name} fields
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {selectedCategory.attribute_schema.map(field => (
+                <div key={field.key}>
+                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
+                    {field.label}{field.required && " *"}
+                  </label>
+                  {field.type === "boolean" ? (
+                    <input
+                      type="checkbox"
+                      checked={!!(attributes[field.key])}
+                      onChange={e => setAttributes(prev => ({ ...prev, [field.key]: e.target.checked }))}
+                      className="accent-[#00b096]"
+                    />
+                  ) : field.type === "select" ? (
+                    <select
+                      className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                      value={String(attributes[field.key] ?? "")}
+                      onChange={e => setAttributes(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    >
+                      <option value="">— select —</option>
+                      {field.options?.map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      type={field.type === "number" ? "number" : "text"}
+                      className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                      value={String(attributes[field.key] ?? "")}
+                      onChange={e => setAttributes(prev => ({
+                        ...prev,
+                        [field.key]: field.type === "number" ? Number(e.target.value) : e.target.value,
+                      }))}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Food nutrition block — only for food products on the edit page */}
+      {!isNew && productType === "food" && (
+        <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+          <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Nutrition &amp; diet info</h2>
+          <FoodBlock
+            profile={foodProfile}
+            onProfileChange={setFoodProfile}
+            lifeStages={lifeStages}
+            onLifeStagesChange={setLifeStages}
+            sizeClasses={sizeClasses}
+            onSizeClassesChange={setSizeClasses}
+            allergens={allergens}
+            allergenTags={allergenTags}
+            onAllergenTagsChange={setAllergenTags}
+          />
+        </section>
+      )}
+
+      {/* Variants — only on edit page */}
+      {!isNew && (
+        <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-white/50">Variants / sizes</h2>
+            <button
+              type="button"
+              onClick={saveVariants}
+              disabled={savingVariants || !variants.some(v => v._dirty)}
+              className="rounded-xl px-4 py-2 text-xs font-semibold transition disabled:opacity-40"
+              style={{ backgroundColor: "rgba(0,176,150,.18)", color: "#00b096" }}
+            >
+              {savingVariants ? "Saving…" : "Save variants"}
+            </button>
+          </div>
+          <VariantTable variants={variants} onChange={setVariants} />
+        </section>
+      )}
+
+      {/* Images — only on edit page */}
+      {!isNew && productId && (
+        <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+          <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Images</h2>
+          <ImageManager
+            productId={productId}
+            images={images}
+            onChange={setImages}
+          />
+        </section>
+      )}
+
+      {/* Save bar */}
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[.03] p-4">
+        <div>
+          {error && <p className="text-sm text-red-400">{error}</p>}
+          {saved && <p className="text-sm" style={{ color: "#00b096" }}>Saved successfully</p>}
+          {isNew && <p className="text-xs text-white/40">Create the product first, then add variants and images.</p>}
+        </div>
+        <button
+          type="button"
+          onClick={saveProduct}
+          disabled={saving || !isSaveReady}
+          className="rounded-xl px-6 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40"
+          style={{ backgroundColor: "#00b096" }}
+        >
+          {saving ? "Saving…" : isNew ? "Create product →" : "Save changes"}
+        </button>
+      </div>
+    </div>
+  );
+}

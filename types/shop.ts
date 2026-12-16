@@ -17,7 +17,7 @@ export type ShopBatchStatus = "open" | "closed" | "purchasing" | "out_for_delive
 export type ShopReminderStatus = "scheduled" | "sent" | "skipped" | "stopped";
 export type ShopReminderChannel = "email" | "whatsapp" | "sms";
 export type ShopSizeClass = "toy" | "small" | "medium" | "large" | "giant";
-export type ShopFoodForm = "dry" | "wet";
+export type ShopFoodForm = "dry" | "wet" | "raw" | "freeze_dried" | "dehydrated" | "topping";
 export type ShopDeliverySlotName = "wednesday" | "sunday";
 
 // ── Attribute schema (category field definitions) ────────────
@@ -118,6 +118,8 @@ export interface ShopFoodProfile {
   kcal_per_kg: number;
   protein_pct: number | null;
   fat_pct: number | null;
+  fibre_pct: number | null;
+  moisture_pct: number | null;
   main_protein: string | null;
   feeding_guide: FeedingGuideEntry[];
   updated_at: string;

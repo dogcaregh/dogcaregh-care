@@ -1,0 +1,32 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/require-admin";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const { ok, db } = await requireAdmin();
+  if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+
+  const { data, error } = await db
+    .from("shop_brands")
+    .select("id, slug, name, logo")
+    .order("name");
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json(data);
+}
+
+export async function POST(req: NextRequest) {
+  const { ok, db } = await requireAdmin();
+  if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+
+  const body = await req.json();
+  const { data, error } = await db
+    .from("shop_brands")
+    .insert(body)
+    .select()
+    .single();
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json(data, { status: 201 });
+}

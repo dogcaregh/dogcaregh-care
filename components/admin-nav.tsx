@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
-const LINKS = [
+type NavItem =
+  | { href: string; label: string; shopGroup?: boolean }
+  | { divider: true; label: string };
+
+const LINKS: NavItem[] = [
   { href: "/admin",               label: "Overview"     },
   { href: "/admin/metrics",       label: "Metrics"      },
   { href: "/admin/transactions",  label: "Transactions" },
@@ -20,6 +24,11 @@ const LINKS = [
   { href: "/admin/refunds",       label: "Refunds"      },
   { href: "/admin/disputes",      label: "Disputes"     },
   { href: "/admin/verification",  label: "Applicants"   },
+  { divider: true,                label: "Shop"         },
+  { href: "/admin/shop",          label: "Shop",        shopGroup: true },
+  { href: "/admin/shop/products", label: "Products",    shopGroup: true },
+  { href: "/admin/shop/categories", label: "Categories", shopGroup: true },
+  { href: "/admin/shop/bundles",  label: "Bundles",     shopGroup: true },
 ];
 
 export function AdminNav() {
@@ -47,9 +56,11 @@ export function AdminNav() {
     return 0;
   }
 
-  const activePage = LINKS.find(l =>
+  const navLinks = LINKS.filter((l): l is { href: string; label: string; shopGroup?: boolean } => !("divider" in l));
+
+  const activePage = navLinks.find(l =>
     l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href)
-  ) ?? LINKS[0];
+  ) ?? navLinks[0];
 
   return (
     <nav className="sticky top-0 z-20 border-b border-white/10" style={{ backgroundColor: "#0a2e30" }}>
@@ -63,7 +74,12 @@ export function AdminNav() {
 
           {/* Desktop links */}
           <div className="hidden flex-wrap gap-1 md:flex">
-            {LINKS.map(l => {
+            {LINKS.map((l, i) => {
+              if ("divider" in l) {
+                return (
+                  <span key={`div-${i}`} className="mx-1 self-center text-white/20" aria-hidden>|</span>
+                );
+              }
               const active = pathname === l.href;
               const b = badge(l.href);
               return (
@@ -93,9 +109,9 @@ export function AdminNav() {
           {/* Mobile: current page name */}
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <span className="truncate text-sm font-semibold" style={{ color: "#00b096" }}>
-              {activePage.label}
+              {activePage?.label}
             </span>
-            {badge(activePage.href) > 0 && (
+            {activePage && badge(activePage.href) > 0 && (
               <span
                 className="flex h-4 shrink-0 min-w-[16px] items-center justify-center rounded-full px-0.5 text-[9px] font-bold text-white"
                 style={{ backgroundColor: "#dc2626" }}
@@ -136,7 +152,16 @@ export function AdminNav() {
       {open && (
         <div className="border-t border-white/10 px-3 py-3 md:hidden" style={{ backgroundColor: "#061e20" }}>
           <div className="grid grid-cols-2 gap-1">
-            {LINKS.map(l => {
+            {LINKS.map((l, i) => {
+              if ("divider" in l) {
+                return (
+                  <div key={`div-${i}`} className="col-span-2 mt-1 border-t border-white/10 pt-2">
+                    <span className="px-3 text-[10px] font-bold uppercase tracking-widest" style={{ color: "#00b096" }}>
+                      {l.label}
+                    </span>
+                  </div>
+                );
+              }
               const active = pathname === l.href || (l.href !== "/admin" && pathname.startsWith(l.href));
               const b = badge(l.href);
               return (
