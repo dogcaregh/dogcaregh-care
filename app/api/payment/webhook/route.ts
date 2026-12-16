@@ -28,6 +28,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   }
 
+  // Shop orders (dcgshop_) — verify-on-callback is the primary path.
+  // The webhook is a reliability net: update DB if the browser redirect failed.
+  // Email is NOT sent here to avoid duplicates (sent in verify route).
+  if (typeof data.reference === "string" && data.reference.startsWith("dcgshop_")) {
+    const svc = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    );
+    const { data: order } = await svc
+      .from("shop_orders")
+      .select("id, status, total_pesewas")
+      .eq("paystack_reference", data.reference)
+      .maybeSingle();
+    if (!order || order.status === "paid") return NextResponse.json({ received: true });
+    if (data.amount !== order.total_pesewas) return NextResponse.json({ received: true });
+    await svc.from("shop_orders").update({
+      status:  "paid",
+      paid_at: new Date().toISOString(),
+    }).eq("id", order.id);
+    return NextResponse.json({ received: true });
+  }
+
   const bookingId = data.metadata?.booking_id as string | undefined;
 
   if (!bookingId) {
