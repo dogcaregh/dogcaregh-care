@@ -29,7 +29,9 @@ const LINKS: NavItem[] = [
   { href: "/admin/shop/products", label: "Products",    shopGroup: true },
   { href: "/admin/shop/categories", label: "Categories", shopGroup: true },
   { href: "/admin/shop/bundles",  label: "Bundles",     shopGroup: true },
-  { href: "/admin/shop/planner", label: "Planner",     shopGroup: true },
+  { href: "/admin/shop/planner",  label: "Planner",  shopGroup: true },
+  { href: "/admin/shop/orders",   label: "Orders",   shopGroup: true },
+  { href: "/admin/shop/batches",  label: "Batches",  shopGroup: true },
 ];
 
 export function AdminNav() {
