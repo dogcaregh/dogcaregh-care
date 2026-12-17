@@ -14,6 +14,7 @@ interface Category {
   id: string;
   slug: string;
   name: string;
+  description: string | null;
   is_active: boolean;
   sort_order: number;
   attribute_schema: AttributeSchemaField[];
@@ -25,6 +26,7 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugManual, setSlugManual] = useState(false);
+  const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState(0);
   const [schema, setSchema] = useState<AttributeSchemaField[]>([]);
@@ -40,6 +42,7 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
         setName(c.name);
         setSlug(c.slug);
         setSlugManual(true);
+        setDescription(c.description ?? "");
         setIsActive(c.is_active);
         setSortOrder(c.sort_order);
         setSchema(c.attribute_schema ?? []);
@@ -55,6 +58,7 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
       body: JSON.stringify({
         name,
         slug,
+        description: description || null,
         is_active: isActive,
         sort_order: sortOrder,
         attribute_schema: schema,
@@ -85,14 +89,22 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
     <>
       <AdminNav />
       <main className="mx-auto max-w-4xl px-4 py-8 md:px-12">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-white">Edit category</h1>
-          <p className="mt-0.5 text-sm text-white/40">
-            <Link href="/admin/shop" className="hover:text-white/70">Shop</Link>
-            {" › "}
-            <Link href="/admin/shop/categories" className="hover:text-white/70">Categories</Link>
-            {" › "}{category.name}
-          </p>
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Edit category</h1>
+            <p className="mt-0.5 text-sm text-white/40">
+              <Link href="/admin/shop" className="hover:text-white/70">Shop</Link>
+              {" › "}
+              <Link href="/admin/shop/categories" className="hover:text-white/70">Categories</Link>
+              {" › "}{category.name}
+            </p>
+          </div>
+          <Link
+            href="/admin/shop/categories"
+            className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-white/50 transition hover:bg-white/5 hover:text-white/80"
+          >
+            ← Back to list
+          </Link>
         </div>
 
         <div className="space-y-6">
@@ -117,6 +129,16 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-sm text-white outline-none focus:border-[#00b096]/50"
                   value={slug}
                   onChange={e => { setSlug(e.target.value); setSlugManual(true); }}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Description</label>
+                <textarea
+                  rows={2}
+                  className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                  placeholder="Short description shown on the category page"
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
                 />
               </div>
               <div>

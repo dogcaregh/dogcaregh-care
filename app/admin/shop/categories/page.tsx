@@ -27,7 +27,21 @@ export default function CategoriesPage() {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  async function toggleActive(id: string, current: boolean) {
+    setToggling(id);
+    const res = await fetch(`/api/shop/admin/categories/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_active: !current }),
+    });
+    if (res.ok) {
+      setCategories(prev => prev.map(c => c.id === id ? { ...c, is_active: !current } : c));
+    }
+    setToggling(null);
+  }
 
   useEffect(() => {
     fetch("/api/shop/admin/categories")
@@ -131,15 +145,19 @@ export default function CategoriesPage() {
                     <td className="px-4 py-3 font-mono text-sm text-white/50">{c.slug}</td>
                     <td className="px-4 py-3 text-sm text-white/50">{(c.attribute_schema as unknown[]).length}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(c.id, c.is_active)}
+                        disabled={toggling === c.id}
+                        className="rounded-full px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-80 disabled:opacity-40"
                         style={c.is_active
                           ? { backgroundColor: "rgba(16,185,129,.12)", color: "#10b981" }
                           : { backgroundColor: "rgba(255,255,255,.06)", color: "rgba(255,255,255,.3)" }
                         }
+                        title={c.is_active ? "Click to hide" : "Click to show"}
                       >
-                        {c.is_active ? "active" : "hidden"}
-                      </span>
+                        {toggling === c.id ? "…" : c.is_active ? "active" : "hidden"}
+                      </button>
                     </td>
                     <td className="px-4 py-3">
                       <Link

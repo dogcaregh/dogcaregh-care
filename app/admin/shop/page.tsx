@@ -46,7 +46,7 @@ export default function ShopOverviewPage() {
     { label: "Active",         value: data?.activeProducts ?? "—", href: "/admin/shop/products?status=active" },
     { label: "Drafts",         value: data?.draftProducts ?? "—",  href: "/admin/shop/products?status=draft" },
     { label: "Categories",     value: data?.totalCategories ?? "—", href: "/admin/shop/categories" },
-    { label: "Brands",         value: data?.totalBrands ?? "—",    href: "/admin/shop/products" },
+    { label: "Brands",         value: data?.totalBrands ?? "—",    href: "/admin/shop/brands" },
     { label: "Bundles",        value: data?.totalBundles ?? "—",   href: "/admin/shop/bundles" },
   ];
 
@@ -85,6 +85,7 @@ export default function ShopOverviewPage() {
           {[
             { label: "Manage products",   desc: "Add, edit, archive products",         href: "/admin/shop/products"   },
             { label: "Manage categories", desc: "Define category fields",               href: "/admin/shop/categories" },
+            { label: "Manage brands",     desc: "Add and edit product brands",          href: "/admin/shop/brands"     },
             { label: "Manage bundles",    desc: "Curated packs and starter kits",       href: "/admin/shop/bundles"    },
           ].map(card => (
             <Link
