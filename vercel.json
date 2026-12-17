@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/shop/cron/cutoff",
+      "schedule": "0 */6 * * *"
+    }
+  ]
+}
