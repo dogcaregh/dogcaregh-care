@@ -91,6 +91,14 @@ export default function HomePage() {
           <img src="/weblogo.png" alt="DogCareGH" className="h-11 w-auto md:h-[4.5rem]" />
 
           <div className="flex items-center gap-3">
+            {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
+              <Link
+                href="/shop"
+                className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10 md:block"
+              >
+                Shop
+              </Link>
+            )}
             {!authLoaded ? null : authUser ? (
               <>
                 <Link
@@ -235,6 +243,48 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Shop CTA ── */}
+      {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
+        <section className="px-6 py-16 md:px-12" style={{ backgroundColor: "rgba(0,176,150,.07)" }}>
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-8 text-center md:flex-row md:gap-12 md:text-left">
+            <div className="flex-1">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: "#00b096" }}>
+                DogCareGH Shop
+              </p>
+              <h2 className="mb-3 text-2xl font-extrabold md:text-3xl" style={{ color: "#0a2e30" }}>
+                Premium dog food, delivered to your door
+              </h2>
+              <p className="mb-6 max-w-md text-gray-500">
+                Vet-approved food, treats, and accessories — delivered twice weekly across Greater Accra.
+                Not sure what your dog needs? Try our free diet planner.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 md:justify-start">
+                <Link
+                  href="/shop"
+                  className="rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                  style={{ backgroundColor: "#00b096" }}
+                >
+                  Shop now
+                </Link>
+                <Link
+                  href="/shop/planner"
+                  className="rounded-full border px-7 py-3 text-sm font-semibold transition hover:bg-white"
+                  style={{ borderColor: "rgba(0,176,150,.4)", color: "#0a2e30" }}
+                >
+                  Diet planner
+                </Link>
+              </div>
+            </div>
+            <div
+              className="flex shrink-0 items-center justify-center rounded-3xl"
+              style={{ backgroundColor: "rgba(0,176,150,.12)", width: 160, height: 160 }}
+            >
+              <span className="text-7xl" role="img" aria-label="paw print">🐾</span>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── How It Works (compact) ── */}
       <section className="px-6 py-16 md:px-12" style={{ backgroundColor: "#f8fafb" }}>
         <div className="mx-auto max-w-5xl">
@@ -355,6 +405,12 @@ export default function HomePage() {
       <footer className="border-t border-gray-100 px-6 py-8 text-center text-sm text-gray-400 md:px-12">
         © {new Date().getFullYear()} DogCareGH · 888 Capital City Ventures.
         <span className="mx-2">·</span>
+        {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
+          <>
+            <Link href="/shop" className="hover:underline">Shop</Link>
+            <span className="mx-2">·</span>
+          </>
+        )}
         <Link href="/how-it-works" className="hover:underline">How It Works</Link>
         <span className="mx-2">·</span>
         <Link href="/about" className="hover:underline">About</Link>
