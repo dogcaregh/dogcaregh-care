@@ -54,6 +54,20 @@ function ProductsListInner() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [status, setStatus] = useState(searchParams.get("status") ?? "");
+  const [archiving, setArchiving] = useState<string | null>(null);
+
+  async function quickArchive(id: string) {
+    setArchiving(id);
+    const res = await fetch(`/api/shop/admin/products/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "archived" }),
+    });
+    if (res.ok) {
+      setProducts(prev => prev.map(p => p.id === id ? { ...p, status: "archived" } : p));
+    }
+    setArchiving(null);
+  }
 
   useEffect(() => {
     setLoading(true);
@@ -168,13 +182,25 @@ function ProductsListInner() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <Link
-                          href={`/admin/shop/products/${p.id}`}
-                          className="text-xs font-semibold transition"
-                          style={{ color: "#00b096" }}
-                        >
-                          Edit →
-                        </Link>
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={`/admin/shop/products/${p.id}`}
+                            className="text-xs font-semibold transition"
+                            style={{ color: "#00b096" }}
+                          >
+                            Edit →
+                          </Link>
+                          {p.status !== "archived" && (
+                            <button
+                              type="button"
+                              onClick={() => quickArchive(p.id)}
+                              disabled={archiving === p.id}
+                              className="text-xs text-white/30 transition hover:text-white/60 disabled:opacity-40"
+                            >
+                              {archiving === p.id ? "…" : "Archive"}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

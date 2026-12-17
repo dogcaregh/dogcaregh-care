@@ -60,8 +60,10 @@ export function VariantTable({ variants, onChange }: Props) {
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs text-white/40">
+              <th className="px-3 py-2 font-semibold">Default</th>
               <th className="px-3 py-2 font-semibold">Label</th>
               <th className="px-3 py-2 font-semibold">Weight (kg)</th>
+              <th className="px-3 py-2 font-semibold">Net qty (g)</th>
               <th className="px-3 py-2 font-semibold">Price (GHS)</th>
               <th className="px-3 py-2 font-semibold">Compare at</th>
               <th className="px-3 py-2 font-semibold">Cost</th>
@@ -73,7 +75,7 @@ export function VariantTable({ variants, onChange }: Props) {
           <tbody>
             {visible.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-4 text-center text-xs text-white/30">
+                <td colSpan={10} className="px-3 py-4 text-center text-xs text-white/30">
                   No variants yet — add one below
                 </td>
               </tr>
@@ -82,6 +84,23 @@ export function VariantTable({ variants, onChange }: Props) {
               const idx = variants.indexOf(v);
               return (
                 <tr key={v.id ?? idx} className="border-b border-white/5 last:border-0">
+                  <td className="px-3 py-2 text-center">
+                    <input
+                      type="checkbox"
+                      checked={v.is_default}
+                      className="accent-[#00b096]"
+                      onChange={e => {
+                        const checked = e.target.checked;
+                        // only one default allowed — unset others when setting this one
+                        onChange(variants.map((item) =>
+                          variants.indexOf(item) === idx
+                            ? { ...item, is_default: checked, _dirty: true }
+                            : checked ? { ...item, is_default: false, _dirty: item._dirty || item.is_default }
+                                       : item
+                        ));
+                      }}
+                    />
+                  </td>
                   <td className="px-3 py-2">
                     <input
                       className="w-28 bg-transparent text-white outline-none placeholder-white/30"
@@ -97,6 +116,16 @@ export function VariantTable({ variants, onChange }: Props) {
                       className="w-20 bg-transparent text-white outline-none"
                       value={v.weight_kg ?? ""}
                       onChange={e => update(idx, { weight_kg: e.target.value ? Number(e.target.value) : null })}
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <input
+                      type="number"
+                      step="1"
+                      className="w-20 bg-transparent text-white outline-none"
+                      placeholder="—"
+                      value={v.net_qty_g ?? ""}
+                      onChange={e => update(idx, { net_qty_g: e.target.value ? Number(e.target.value) : null })}
                     />
                   </td>
                   <td className="px-3 py-2">
