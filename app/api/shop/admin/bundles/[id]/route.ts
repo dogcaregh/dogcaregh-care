@@ -15,7 +15,7 @@ export async function GET(
     .select(`
       *,
       shop_bundle_items(
-        id, quantity, sort_order,
+        id, quantity,
         shop_product_variants(
           id, label, price_pesewas,
           shop_products(id, name, slug)
@@ -57,7 +57,7 @@ export async function DELETE(
 
   const { error } = await db
     .from("shop_bundles")
-    .update({ is_active: false })
+    .delete()
     .eq("id", params.id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
