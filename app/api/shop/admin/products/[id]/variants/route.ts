@@ -38,6 +38,24 @@ export async function POST(
   return NextResponse.json(data, { status: 201 });
 }
 
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const { ok, db } = await requireAdmin();
+  if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+
+  const { variantId } = await req.json();
+  const { error } = await db
+    .from("shop_product_variants")
+    .delete()
+    .eq("id", variantId)
+    .eq("product_id", params.id);
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }

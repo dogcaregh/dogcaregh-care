@@ -71,7 +71,6 @@ export function ProductForm({ productId }: Props) {
   const [allergens, setAllergens] = useState<Allergen[]>([]);
 
   const [saving, setSaving] = useState(false);
-  const [savingVariants, setSavingVariants] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -124,7 +123,7 @@ export function ProductForm({ productId }: Props) {
     if (!slugManual) setSlug(slugify(v));
   }
 
-  async function saveProduct() {
+  async function saveAll() {
     setSaving(true);
     setError("");
 
@@ -144,13 +143,9 @@ export function ProductForm({ productId }: Props) {
       size_classes: sizeClasses,
     };
 
-    const url = isNew
-      ? "/api/shop/admin/products"
-      : `/api/shop/admin/products/${productId}`;
-    const method = isNew ? "POST" : "PATCH";
-
+    const url = isNew ? "/api/shop/admin/products" : `/api/shop/admin/products/${productId}`;
     const res = await fetch(url, {
-      method,
+      method: isNew ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -162,56 +157,67 @@ export function ProductForm({ productId }: Props) {
       return;
     }
 
-    const saved = await res.json() as ShopProduct;
+    const savedProduct = await res.json() as ShopProduct;
 
     if (isNew) {
-      router.push(`/admin/shop/products/${saved.id}`);
+      router.push(`/admin/shop/products/${savedProduct.id}`);
       return;
     }
 
-    // Save food profile if food type
-    if (productType === "food" && Object.keys(foodProfile).length > 0) {
-      await fetch(`/api/shop/admin/products/${productId}/food-profile`, {
+    const pid = productId!;
+
+    // Save food profile
+    if (productType === "food") {
+      await fetch(`/api/shop/admin/products/${pid}/food-profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(foodProfile),
       });
     }
 
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-    setSaving(false);
-  }
+    // Delete removed variants
+    const toDelete = variants.filter(v => v._deleted && v.id);
+    for (const v of toDelete) {
+      await fetch(`/api/shop/admin/products/${pid}/variants`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId: v.id }),
+      });
+    }
+    if (toDelete.length) {
+      setVariants(prev => prev.filter(v => !v._deleted));
+    }
 
-  async function saveVariants() {
-    if (!productId) return;
-    setSavingVariants(true);
-
-    const dirty = variants.filter(v => v._dirty);
+    // Save new and dirty variants
+    const dirty = variants.filter(v => !v._deleted && v._dirty);
+    const updatedVariants = [...variants.filter(v => !v._deleted)];
     for (const v of dirty) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { _dirty, id, ...fields } = v;
+      const { _dirty, _deleted, id, ...fields } = v;
       if (id) {
-        await fetch(`/api/shop/admin/products/${productId}/variants`, {
+        await fetch(`/api/shop/admin/products/${pid}/variants`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([{ id, ...fields }]),
         });
       } else {
-        const res = await fetch(`/api/shop/admin/products/${productId}/variants`, {
+        const r = await fetch(`/api/shop/admin/products/${pid}/variants`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(fields),
         });
-        if (res.ok) {
-          const created = await res.json();
-          setVariants(prev => prev.map(pv => !pv.id && pv.label === v.label ? { ...pv, id: created.id, _dirty: false } : pv));
+        if (r.ok) {
+          const created = await r.json();
+          const idx = updatedVariants.findIndex(uv => !uv.id && uv.label === v.label);
+          if (idx >= 0) updatedVariants[idx] = { ...updatedVariants[idx], id: created.id };
         }
       }
     }
+    setVariants(updatedVariants.map(v => ({ ...v, _dirty: false })));
 
-    setVariants(prev => prev.map(v => ({ ...v, _dirty: false })));
-    setSavingVariants(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+    setSaving(false);
   }
 
   const isSaveReady = name.trim().length > 0 && slug.trim().length > 0;
@@ -413,18 +419,7 @@ export function ProductForm({ productId }: Props) {
       {/* Variants — only on edit page */}
       {!isNew && (
         <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white/50">Variants / sizes</h2>
-            <button
-              type="button"
-              onClick={saveVariants}
-              disabled={savingVariants || !variants.some(v => v._dirty)}
-              className="rounded-xl px-4 py-2 text-xs font-semibold transition disabled:opacity-40"
-              style={{ backgroundColor: "rgba(0,176,150,.18)", color: "#00b096" }}
-            >
-              {savingVariants ? "Saving…" : "Save variants"}
-            </button>
-          </div>
+          <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Variants / sizes</h2>
           <VariantTable variants={variants} onChange={setVariants} />
         </section>
       )}
@@ -450,12 +445,12 @@ export function ProductForm({ productId }: Props) {
         </div>
         <button
           type="button"
-          onClick={saveProduct}
+          onClick={saveAll}
           disabled={saving || !isSaveReady}
           className="rounded-xl px-6 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40"
           style={{ backgroundColor: "#00b096" }}
         >
-          {saving ? "Saving…" : isNew ? "Create product →" : "Save changes"}
+          {saving ? "Saving…" : isNew ? "Create product →" : "Save all"}
         </button>
       </div>
     </div>
