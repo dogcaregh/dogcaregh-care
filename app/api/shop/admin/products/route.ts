@@ -18,7 +18,8 @@ export async function GET(req: NextRequest) {
       id, slug, name, status, product_type, created_at,
       shop_categories(id, name),
       shop_brands(id, name),
-      shop_product_variants(id, label, price_pesewas, availability)
+      shop_product_variants(id, label, price_pesewas, availability),
+      shop_product_images(storage_path, sort_order)
     `)
     .order("created_at", { ascending: false });
 

@@ -18,12 +18,14 @@ import { ImageManager } from "./image-manager";
 interface Category {
   id: string;
   name: string;
+  slug: string;
   attribute_schema: AttributeSchemaField[];
 }
 
 interface Brand {
   id: string;
   name: string;
+  slug: string;
 }
 
 interface Allergen {
@@ -74,6 +76,14 @@ export function ProductForm({ productId }: Props) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
+  // Inline create
+  const [newBrandName, setNewBrandName]       = useState("");
+  const [showNewBrand, setShowNewBrand]       = useState(false);
+  const [creatingBrand, setCreatingBrand]     = useState(false);
+  const [newCatName, setNewCatName]           = useState("");
+  const [showNewCat, setShowNewCat]           = useState(false);
+  const [creatingCat, setCreatingCat]         = useState(false);
+
   const selectedCategory = categories.find(c => c.id === categoryId);
 
   useEffect(() => {
@@ -121,6 +131,42 @@ export function ProductForm({ productId }: Props) {
   function handleNameChange(v: string) {
     setName(v);
     if (!slugManual) setSlug(slugify(v));
+  }
+
+  async function createBrand() {
+    if (!newBrandName.trim()) return;
+    setCreatingBrand(true);
+    const res = await fetch("/api/shop/admin/brands", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newBrandName.trim(), slug: slugify(newBrandName.trim()) }),
+    });
+    if (res.ok) {
+      const created: Brand = await res.json();
+      setBrands(prev => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+      setBrandId(created.id);
+      setNewBrandName("");
+      setShowNewBrand(false);
+    }
+    setCreatingBrand(false);
+  }
+
+  async function createCategory() {
+    if (!newCatName.trim()) return;
+    setCreatingCat(true);
+    const res = await fetch("/api/shop/admin/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newCatName.trim(), slug: slugify(newCatName.trim()), attribute_schema: [] }),
+    });
+    if (res.ok) {
+      const created: Category = await res.json();
+      setCategories(prev => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+      setCategoryId(created.id);
+      setNewCatName("");
+      setShowNewCat(false);
+    }
+    setCreatingCat(false);
   }
 
   async function saveAll() {
@@ -267,35 +313,95 @@ export function ProductForm({ productId }: Props) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
-              Category
-            </label>
-            <select
-              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
-              value={categoryId}
-              onChange={e => setCategoryId(e.target.value)}
-            >
-              <option value="">— none —</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">Category</label>
+              <button
+                type="button"
+                onClick={() => { setShowNewCat(v => !v); setNewCatName(""); }}
+                className="text-xs font-semibold transition"
+                style={{ color: "#00b096" }}
+              >
+                {showNewCat ? "Cancel" : "+ New"}
+              </button>
+            </div>
+            {showNewCat ? (
+              <div className="flex gap-2">
+                <input
+                  autoFocus
+                  className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                  placeholder="Category name"
+                  value={newCatName}
+                  onChange={e => setNewCatName(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") createCategory(); if (e.key === "Escape") setShowNewCat(false); }}
+                />
+                <button
+                  type="button"
+                  onClick={createCategory}
+                  disabled={creatingCat || !newCatName.trim()}
+                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40"
+                  style={{ backgroundColor: "#00b096" }}
+                >
+                  {creatingCat ? "…" : "Create"}
+                </button>
+              </div>
+            ) : (
+              <select
+                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                value={categoryId}
+                onChange={e => setCategoryId(e.target.value)}
+              >
+                <option value="">— none —</option>
+                {categories.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">
-              Brand
-            </label>
-            <select
-              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
-              value={brandId}
-              onChange={e => setBrandId(e.target.value)}
-            >
-              <option value="">— none —</option>
-              {brands.map(b => (
-                <option key={b.id} value={b.id}>{b.name}</option>
-              ))}
-            </select>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">Brand</label>
+              <button
+                type="button"
+                onClick={() => { setShowNewBrand(v => !v); setNewBrandName(""); }}
+                className="text-xs font-semibold transition"
+                style={{ color: "#00b096" }}
+              >
+                {showNewBrand ? "Cancel" : "+ New"}
+              </button>
+            </div>
+            {showNewBrand ? (
+              <div className="flex gap-2">
+                <input
+                  autoFocus
+                  className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                  placeholder="Brand name"
+                  value={newBrandName}
+                  onChange={e => setNewBrandName(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") createBrand(); if (e.key === "Escape") setShowNewBrand(false); }}
+                />
+                <button
+                  type="button"
+                  onClick={createBrand}
+                  disabled={creatingBrand || !newBrandName.trim()}
+                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40"
+                  style={{ backgroundColor: "#00b096" }}
+                >
+                  {creatingBrand ? "…" : "Create"}
+                </button>
+              </div>
+            ) : (
+              <select
+                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                value={brandId}
+                onChange={e => setBrandId(e.target.value)}
+              >
+                <option value="">— none —</option>
+                {brands.map(b => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>

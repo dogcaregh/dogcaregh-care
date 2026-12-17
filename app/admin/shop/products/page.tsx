@@ -19,6 +19,7 @@ interface ProductRow {
   shop_categories: { id: string; name: string } | null;
   shop_brands: { id: string; name: string } | null;
   shop_product_variants: { id: string; label: string; price_pesewas: number; availability: string }[];
+  shop_product_images: { storage_path: string; sort_order: number }[];
 }
 
 const STATUS_COLORS: Record<string, { color: string; bg: string }> = {
@@ -37,6 +38,14 @@ export default function ProductsListPage() {
       </Suspense>
     </>
   );
+}
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+
+function coverUrl(images: { storage_path: string; sort_order: number }[]): string | null {
+  if (!images.length) return null;
+  const cover = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
+  return `${SUPABASE_URL}/storage/v1/object/public/shop-media/${cover.storage_path}`;
 }
 
 function ProductsListInner() {
@@ -108,6 +117,7 @@ function ProductsListInner() {
             <table className="w-full min-w-[640px]">
               <thead>
                 <tr className="border-b border-white/10 text-left text-xs text-white/40">
+                  <th className="px-4 py-3 font-semibold w-14" />
                   <th className="px-4 py-3 font-semibold">Name</th>
                   <th className="px-4 py-3 font-semibold">Type</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
@@ -121,8 +131,24 @@ function ProductsListInner() {
                 {products.map(p => {
                   const sc = STATUS_COLORS[p.status] ?? STATUS_COLORS.archived;
                   const lowestPrice = minPrice(p.shop_product_variants);
+                  const thumb = coverUrl(p.shop_product_images ?? []);
                   return (
                     <tr key={p.id} className="border-b border-white/5 last:border-0">
+                      <td className="px-4 py-2">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt=""
+                            className="h-10 w-10 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <div className="h-10 w-10 rounded-lg bg-white/5 flex items-center justify-center">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="1.5">
+                              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                            </svg>
+                          </div>
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-white">{p.name}</div>
                         <div className="text-xs text-white/40">{p.shop_brands?.name}</div>
