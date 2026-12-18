@@ -63,3 +63,23 @@ export async function PATCH(
   if (errors.length) return NextResponse.json({ error: "Some updates failed" }, { status: 500 });
   return NextResponse.json(results.map(r => r.data));
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const { ok, db } = await requireAdmin();
+  if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+
+  const { imageId } = await req.json() as { imageId: string };
+  if (!imageId) return NextResponse.json({ error: "imageId required" }, { status: 400 });
+
+  const { error } = await db
+    .from("shop_product_images")
+    .delete()
+    .eq("id", imageId)
+    .eq("product_id", params.id);
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}

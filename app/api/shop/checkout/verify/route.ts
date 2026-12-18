@@ -56,19 +56,43 @@ export async function GET(req: NextRequest) {
   }
 
   const now = new Date();
+
+  // Single fetch for all delivery settings needed below
+  const { data: deliverySettings } = await db
+    .from("shop_delivery_settings")
+    .select("cutoffs, blackout_dates, reminder_days_after_delivery")
+    .limit(1)
+    .maybeSingle();
+
+  const cutoffs    = deliverySettings?.cutoffs        ?? DEFAULT_CUTOFFS;
+  const blackouts: string[] = deliverySettings?.blackout_dates ?? [];
+  const reminderDays = deliverySettings?.reminder_days_after_delivery ?? DEFAULT_REMINDER_DAYS;
+
+  // Compute next delivery slot (used for batch assignment + confirmation email)
+  let deliveryDay  = "Next delivery day";
+  let autoBatchId: string | null = null;
+  try {
+    const nextSlot = getNextDeliverySlot(now, cutoffs, blackouts);
+    deliveryDay = formatDeliveryDate(nextSlot.date);
+    const { data: openBatch } = await db
+      .from("shop_delivery_batches")
+      .select("id")
+      .eq("delivery_date", nextSlot.date)
+      .eq("slot", nextSlot.slot)
+      .eq("status", "open")
+      .maybeSingle();
+    autoBatchId = openBatch?.id ?? null;
+  } catch {}
+
+  // Mark order as paid, auto-assign to delivery batch if one is open
   await db.from("shop_orders").update({
-    status:              "paid",
-    paid_at:             now.toISOString(),
+    status:   "paid",
+    paid_at:  now.toISOString(),
+    ...(autoBatchId ? { delivery_batch_id: autoBatchId } : {}),
   }).eq("id", order.id);
 
   // ── Reminder ─────────────────────────────────────────────────
   if (order.reminder_opt_in) {
-    const { data: settings } = await db
-      .from("shop_delivery_settings")
-      .select("reminder_days_after_delivery")
-      .limit(1)
-      .maybeSingle();
-    const reminderDays = settings?.reminder_days_after_delivery ?? DEFAULT_REMINDER_DAYS;
     const dueDate = new Date(now.getTime() + reminderDays * 86_400_000);
     const contact = order.reminder_channel === "whatsapp" ? order.phone : order.email;
     await db.from("shop_reorder_reminders").insert({
@@ -87,22 +111,9 @@ export async function GET(req: NextRequest) {
       .select("name_snapshot, label_snapshot, quantity, unit_price_pesewas, line_total_pesewas")
       .eq("order_id", order.id);
 
-    const { data: deliverySettings } = await db
-      .from("shop_delivery_settings")
-      .select("cutoffs, blackout_dates")
-      .limit(1)
-      .maybeSingle();
-    const cutoffs  = deliverySettings?.cutoffs  ?? DEFAULT_CUTOFFS;
-    const blackouts: string[] = deliverySettings?.blackout_dates ?? [];
-    let deliveryDay = "Next delivery day";
-    try {
-      const slot = getNextDeliverySlot(now, cutoffs, blackouts);
-      deliveryDay = formatDeliveryDate(slot.date);
-    } catch {}
-
     const rows = [
-      { label: "Order ref",   value: order.order_ref },
-      { label: "Delivery to", value: `${order.address}, ${order.neighbourhood}` },
+      { label: "Order ref",    value: order.order_ref },
+      { label: "Delivery to",  value: `${order.address}, ${order.neighbourhood}` },
       { label: "Delivery day", value: deliveryDay },
       ...(items ?? []).map(i => ({
         label: `${i.name_snapshot} · ${i.label_snapshot} ×${i.quantity}`,
@@ -112,14 +123,14 @@ export async function GET(req: NextRequest) {
     ];
 
     const html = renderDogCareEmail({
-      preheader:   `Order ${order.order_ref} confirmed — we'll deliver on ${deliveryDay}.`,
-      heading:     "Your order is confirmed 🐾",
-      intro:       `Hi ${order.customer_name}, your payment has been received and your order is confirmed. We&apos;ll deliver to you on ${deliveryDay}.`,
+      preheader:  `Order ${order.order_ref} confirmed — we'll deliver on ${deliveryDay}.`,
+      heading:    "Your order is confirmed 🐾",
+      intro:      `Hi ${order.customer_name}, your payment has been received and your order is confirmed. We'll deliver to you on ${deliveryDay}.`,
       rows,
-      total:       formatPesewas(order.total_pesewas),
-      buttonText:  "View order details",
-      buttonUrl:   `${SITE_URL}/shop/checkout/success?ref=${encodeURIComponent(order.order_ref)}&name=${encodeURIComponent(order.customer_name)}&total=${order.total_pesewas}`,
-      footerNote:  "Questions? Reply to this email or message us on WhatsApp. The DogCareGH Shop team.",
+      total:      formatPesewas(order.total_pesewas),
+      buttonText: "View order details",
+      buttonUrl:  `${SITE_URL}/shop/checkout/success?ref=${encodeURIComponent(order.order_ref)}&name=${encodeURIComponent(order.customer_name)}&total=${order.total_pesewas}`,
+      footerNote: "Questions? Reply to this email or message us on WhatsApp. The DogCareGH Shop team.",
     });
 
     const resend = new Resend(process.env.RESEND_API_KEY);

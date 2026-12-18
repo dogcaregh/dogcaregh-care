@@ -56,9 +56,9 @@ export async function GET(req: NextRequest) {
       try {
         const firstName = order.customer_name.split(" ")[0];
         const html = renderDogCareEmail({
-          preheader:  `Time to restock, ${firstName} &#8212; your dog&apos;s food is probably running low.`,
+          preheader:  `Time to restock, ${firstName} &#8212; your dog's food is probably running low.`,
           heading:    "Time to reorder?",
-          intro:      `Hi ${order.customer_name}, it&apos;s been a while since your last order (${order.order_ref}). Your dog&apos;s supply is probably running low &#8212; why not restock before they run out?`,
+          intro:      `Hi ${order.customer_name}, it's been a while since your last order (${order.order_ref}). Your dog's supply is probably running low &#8212; why not restock before they run out?`,
           rows: [
             { label: "Last order",  value: order.order_ref },
             { label: "Order total", value: formatPesewas(order.total_pesewas) },

@@ -15,6 +15,7 @@ export async function GET() {
     .select(
       "id, order_ref, status, subtotal_pesewas, delivery_fee_pesewas, total_pesewas, created_at, paid_at",
     )
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(50);
 

@@ -13,7 +13,7 @@ export async function GET(
     .select(`
       *,
       shop_bundle_items(
-        id, quantity, sort_order,
+        id, quantity,
         shop_product_variants(
           id, label, price_pesewas, compare_at_pesewas, availability, weight_kg,
           shop_products(
