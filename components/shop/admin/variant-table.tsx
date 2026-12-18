@@ -11,9 +11,6 @@ export type DraftVariant = Omit<ShopProductVariant, "id" | "created_at" | "produ
 
 const AVAILABILITY: ShopVariantAvailability[] = ["in_stock", "on_order", "unavailable"];
 
-const cell = "rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50";
-const dimCell = "rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/50";
-
 interface Props {
   variants: DraftVariant[];
   onChange: (variants: DraftVariant[]) => void;
@@ -104,7 +101,7 @@ export function VariantTable({ variants, onChange }: Props) {
                   </td>
                   <td className="px-3 py-1.5">
                     <input
-                      className={`w-32 ${cell} placeholder-white/30`}
+                      className="w-32 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="e.g. 10 kg"
                       value={v.label}
                       onChange={e => update(idx, { label: e.target.value })}
@@ -114,7 +111,7 @@ export function VariantTable({ variants, onChange }: Props) {
                     <input
                       type="number"
                       step="0.001"
-                      className={`w-20 ${cell}`}
+                      className="w-20 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="—"
                       value={v.weight_kg ?? ""}
                       onChange={e => update(idx, { weight_kg: e.target.value ? Number(e.target.value) : null })}
@@ -124,7 +121,7 @@ export function VariantTable({ variants, onChange }: Props) {
                     <input
                       type="number"
                       step="1"
-                      className={`w-20 ${cell} placeholder-white/30`}
+                      className="w-20 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="—"
                       value={v.net_qty_g ?? ""}
                       onChange={e => update(idx, { net_qty_g: e.target.value ? Number(e.target.value) : null })}
@@ -134,7 +131,7 @@ export function VariantTable({ variants, onChange }: Props) {
                     <input
                       type="number"
                       step="0.01"
-                      className={`w-24 ${cell}`}
+                      className="w-24 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/60"
                       value={pesewasToGhs(v.price_pesewas)}
                       onChange={e => update(idx, { price_pesewas: ghsToPesewas(Number(e.target.value)) })}
                     />
@@ -143,7 +140,7 @@ export function VariantTable({ variants, onChange }: Props) {
                     <input
                       type="number"
                       step="0.01"
-                      className={`w-24 ${dimCell}`}
+                      className="w-24 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="—"
                       value={v.compare_at_pesewas != null ? pesewasToGhs(v.compare_at_pesewas) : ""}
                       onChange={e => update(idx, { compare_at_pesewas: e.target.value ? ghsToPesewas(Number(e.target.value)) : null })}
@@ -153,7 +150,7 @@ export function VariantTable({ variants, onChange }: Props) {
                     <input
                       type="number"
                       step="0.01"
-                      className={`w-24 ${dimCell}`}
+                      className="w-24 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="—"
                       value={v.cost_pesewas != null ? pesewasToGhs(v.cost_pesewas) : ""}
                       onChange={e => update(idx, { cost_pesewas: e.target.value ? ghsToPesewas(Number(e.target.value)) : null })}
@@ -161,7 +158,7 @@ export function VariantTable({ variants, onChange }: Props) {
                   </td>
                   <td className="px-3 py-1.5">
                     <input
-                      className={`w-24 ${dimCell} text-xs`}
+                      className="w-24 rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-xs text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/60"
                       placeholder="—"
                       value={v.sku ?? ""}
                       onChange={e => update(idx, { sku: e.target.value || null })}
@@ -169,7 +166,7 @@ export function VariantTable({ variants, onChange }: Props) {
                   </td>
                   <td className="px-3 py-1.5">
                     <select
-                      className="rounded bg-[#0a2e30] border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-[#00b096]/50"
+                      className="rounded-lg border border-white/20 bg-[#0a2e30] px-2 py-1 text-xs text-white outline-none focus:border-[#00b096]/60"
                       value={v.availability}
                       onChange={e => update(idx, { availability: e.target.value as ShopVariantAvailability })}
                     >

@@ -54,14 +54,14 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
                   <td className="px-3 py-2 font-mono text-xs text-white/60">{f.key}</td>
                   <td className="px-3 py-1.5">
                     <input
-                      className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50"
+                      className="w-full rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/60"
                       value={f.label}
                       onChange={e => updateField(f.key, { label: e.target.value })}
                     />
                   </td>
                   <td className="px-3 py-1.5">
                     <select
-                      className="rounded bg-[#0a2e30] border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50"
+                      className="rounded-lg border border-white/20 bg-[#0a2e30] px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/60"
                       value={f.type}
                       onChange={e => updateField(f.key, { type: e.target.value as AttributeSchemaField["type"] })}
                     >
@@ -71,7 +71,7 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
                   <td className="px-3 py-1.5">
                     {f.type === "select" && (
                       <input
-                        className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/50"
+                        className="w-full rounded-lg border border-white/20 bg-white/5 px-2 py-1 text-xs text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/60"
                         placeholder="opt1,opt2,opt3"
                         value={f.options?.join(",") ?? ""}
                         onChange={e => updateField(f.key, { options: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })}
