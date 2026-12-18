@@ -1,6 +1,13 @@
 ﻿"use client";
 
+import React from "react";
 import type { ShopFoodForm, ShopSizeClass } from "@/types/shop";
+
+const iStyle: React.CSSProperties = {
+  backgroundColor: "rgba(255,255,255,0.12)",
+  border: "1px solid rgba(255,255,255,0.45)",
+  color: "white",
+};
 
 export type FoodProfileDraft = {
   food_form?: ShopFoodForm;
@@ -55,6 +62,7 @@ export function FoodBlock({
           </label>
           <select
             className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+            style={iStyle}
             value={profile.food_form ?? ""}
             onChange={e => setProfile("food_form", (e.target.value as ShopFoodForm) || undefined)}
           >
@@ -72,6 +80,7 @@ export function FoodBlock({
           <input
             type="number"
             className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+            style={iStyle}
             placeholder="e.g. 3800"
             value={profile.kcal_per_kg ?? ""}
             onChange={e => setProfile("kcal_per_kg", e.target.value ? Number(e.target.value) : undefined)}
@@ -89,6 +98,7 @@ export function FoodBlock({
               type="number"
               step="0.1"
               className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+              style={iStyle}
               placeholder="0.0"
               value={profile[key] != null ? String(profile[key]) : ""}
               onChange={e => setProfile(key, e.target.value ? Number(e.target.value) : undefined)}

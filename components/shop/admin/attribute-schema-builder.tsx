@@ -1,7 +1,13 @@
 ﻿"use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import type { AttributeSchemaField } from "@/types/shop";
+
+const iStyle: React.CSSProperties = {
+  backgroundColor: "rgba(255,255,255,0.12)",
+  border: "1px solid rgba(255,255,255,0.45)",
+  color: "white",
+};
 
 interface Props {
   value: AttributeSchemaField[];
@@ -55,6 +61,7 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
                   <td className="px-3 py-1.5">
                     <input
                       className="w-full rounded-lg border border-white/30 bg-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/60"
+                      style={iStyle}
                       value={f.label}
                       onChange={e => updateField(f.key, { label: e.target.value })}
                     />
@@ -62,6 +69,7 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
                   <td className="px-3 py-1.5">
                     <select
                       className="rounded-lg border border-white/30 bg-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/60"
+                      style={iStyle}
                       value={f.type}
                       onChange={e => updateField(f.key, { type: e.target.value as AttributeSchemaField["type"] })}
                     >
@@ -72,6 +80,7 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
                     {f.type === "select" && (
                       <input
                         className="w-full rounded-lg border border-white/30 bg-white/10 px-2 py-1 text-xs text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/60"
+                        style={iStyle}
                         placeholder="opt1,opt2,opt3"
                         value={f.options?.join(",") ?? ""}
                         onChange={e => updateField(f.key, { options: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })}
@@ -105,18 +114,21 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
       <div className="flex flex-wrap gap-2">
         <input
           className="w-32 rounded-lg border border-white/30 bg-white/10 px-3 py-1.5 text-sm text-white placeholder-white/30 outline-none focus:border-[#00b096]/50"
+          style={iStyle}
           placeholder="key"
           value={newField.key}
           onChange={e => setNewField(f => ({ ...f, key: e.target.value }))}
         />
         <input
           className="flex-1 min-w-32 rounded-lg border border-white/30 bg-white/10 px-3 py-1.5 text-sm text-white placeholder-white/30 outline-none focus:border-[#00b096]/50"
+          style={iStyle}
           placeholder="label"
           value={newField.label}
           onChange={e => setNewField(f => ({ ...f, label: e.target.value }))}
         />
         <select
           className="rounded-lg border border-white/30 bg-white/10 px-3 py-1.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+          style={iStyle}
           value={newField.type}
           onChange={e => setNewField(f => ({ ...f, type: e.target.value as AttributeSchemaField["type"] }))}
         >
