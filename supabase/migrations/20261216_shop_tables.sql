@@ -2,6 +2,7 @@
 -- DogCareGH Shop — All tables + RLS
 -- Run in Supabase Dashboard → SQL Editor
 -- All objects prefixed shop_. No existing tables touched.
+-- Fully idempotent: safe to re-run against an existing DB.
 -- ============================================================
 
 
@@ -25,9 +26,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_categories_active  ON public.shop_categories
 
 ALTER TABLE public.shop_categories ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_categories_public_read" ON public.shop_categories;
 CREATE POLICY "shop_categories_public_read" ON public.shop_categories
   FOR SELECT USING (is_active = true);
 
+DROP POLICY IF EXISTS "shop_categories_admin_all" ON public.shop_categories;
 CREATE POLICY "shop_categories_admin_all" ON public.shop_categories
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -46,9 +49,11 @@ CREATE TABLE IF NOT EXISTS public.shop_brands (
 
 ALTER TABLE public.shop_brands ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_brands_public_read" ON public.shop_brands;
 CREATE POLICY "shop_brands_public_read" ON public.shop_brands
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_brands_admin_all" ON public.shop_brands;
 CREATE POLICY "shop_brands_admin_all" ON public.shop_brands
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -86,9 +91,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_products_featured   ON public.shop_products 
 
 ALTER TABLE public.shop_products ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_products_public_read" ON public.shop_products;
 CREATE POLICY "shop_products_public_read" ON public.shop_products
   FOR SELECT USING (status = 'active');
 
+DROP POLICY IF EXISTS "shop_products_admin_all" ON public.shop_products;
 CREATE POLICY "shop_products_admin_all" ON public.shop_products
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -119,6 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_shop_variants_product ON public.shop_product_vari
 
 ALTER TABLE public.shop_product_variants ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_variants_public_read" ON public.shop_product_variants;
 CREATE POLICY "shop_variants_public_read" ON public.shop_product_variants
   FOR SELECT USING (
     EXISTS (
@@ -127,6 +135,7 @@ CREATE POLICY "shop_variants_public_read" ON public.shop_product_variants
     )
   );
 
+DROP POLICY IF EXISTS "shop_variants_admin_all" ON public.shop_product_variants;
 CREATE POLICY "shop_variants_admin_all" ON public.shop_product_variants
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -150,9 +159,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_images_product ON public.shop_product_images
 
 ALTER TABLE public.shop_product_images ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_images_public_read" ON public.shop_product_images;
 CREATE POLICY "shop_images_public_read" ON public.shop_product_images
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_images_admin_all" ON public.shop_product_images;
 CREATE POLICY "shop_images_admin_all" ON public.shop_product_images
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -174,6 +185,7 @@ CREATE TABLE IF NOT EXISTS public.shop_food_profiles (
 
 ALTER TABLE public.shop_food_profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_food_profiles_public_read" ON public.shop_food_profiles;
 CREATE POLICY "shop_food_profiles_public_read" ON public.shop_food_profiles
   FOR SELECT USING (
     EXISTS (
@@ -182,6 +194,7 @@ CREATE POLICY "shop_food_profiles_public_read" ON public.shop_food_profiles
     )
   );
 
+DROP POLICY IF EXISTS "shop_food_profiles_admin_all" ON public.shop_food_profiles;
 CREATE POLICY "shop_food_profiles_admin_all" ON public.shop_food_profiles
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -206,9 +219,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_breeds_name ON public.shop_breeds (name);
 
 ALTER TABLE public.shop_breeds ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_breeds_public_read" ON public.shop_breeds;
 CREATE POLICY "shop_breeds_public_read" ON public.shop_breeds
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_breeds_admin_all" ON public.shop_breeds;
 CREATE POLICY "shop_breeds_admin_all" ON public.shop_breeds
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -225,9 +240,11 @@ CREATE TABLE IF NOT EXISTS public.shop_allergens (
 
 ALTER TABLE public.shop_allergens ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_allergens_public_read" ON public.shop_allergens;
 CREATE POLICY "shop_allergens_public_read" ON public.shop_allergens
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_allergens_admin_all" ON public.shop_allergens;
 CREATE POLICY "shop_allergens_admin_all" ON public.shop_allergens
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -247,9 +264,11 @@ CREATE TABLE IF NOT EXISTS public.shop_growth_curve (
 
 ALTER TABLE public.shop_growth_curve ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_growth_curve_public_read" ON public.shop_growth_curve;
 CREATE POLICY "shop_growth_curve_public_read" ON public.shop_growth_curve
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_growth_curve_admin_all" ON public.shop_growth_curve;
 CREATE POLICY "shop_growth_curve_admin_all" ON public.shop_growth_curve
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -267,9 +286,11 @@ CREATE TABLE IF NOT EXISTS public.shop_feeds_per_day_rules (
 
 ALTER TABLE public.shop_feeds_per_day_rules ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_feeds_rules_public_read" ON public.shop_feeds_per_day_rules;
 CREATE POLICY "shop_feeds_rules_public_read" ON public.shop_feeds_per_day_rules
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_feeds_rules_admin_all" ON public.shop_feeds_per_day_rules;
 CREATE POLICY "shop_feeds_rules_admin_all" ON public.shop_feeds_per_day_rules
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -299,13 +320,15 @@ CREATE INDEX IF NOT EXISTS idx_shop_diet_plans_user ON public.shop_diet_plans (u
 
 ALTER TABLE public.shop_diet_plans ENABLE ROW LEVEL SECURITY;
 
--- Public (anonymous) plans are readable by anyone with the id
+DROP POLICY IF EXISTS "shop_diet_plans_owner_read" ON public.shop_diet_plans;
 CREATE POLICY "shop_diet_plans_owner_read" ON public.shop_diet_plans
   FOR SELECT USING (user_id IS NULL OR user_id = auth.uid());
 
+DROP POLICY IF EXISTS "shop_diet_plans_insert" ON public.shop_diet_plans;
 CREATE POLICY "shop_diet_plans_insert" ON public.shop_diet_plans
   FOR INSERT WITH CHECK (true);
 
+DROP POLICY IF EXISTS "shop_diet_plans_admin_all" ON public.shop_diet_plans;
 CREATE POLICY "shop_diet_plans_admin_all" ON public.shop_diet_plans
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -336,9 +359,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_bundles_active ON public.shop_bundles (is_ac
 
 ALTER TABLE public.shop_bundles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_bundles_public_read" ON public.shop_bundles;
 CREATE POLICY "shop_bundles_public_read" ON public.shop_bundles
   FOR SELECT USING (is_active = true);
 
+DROP POLICY IF EXISTS "shop_bundles_admin_all" ON public.shop_bundles;
 CREATE POLICY "shop_bundles_admin_all" ON public.shop_bundles
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -355,9 +380,11 @@ CREATE TABLE IF NOT EXISTS public.shop_bundle_items (
 
 ALTER TABLE public.shop_bundle_items ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_bundle_items_public_read" ON public.shop_bundle_items;
 CREATE POLICY "shop_bundle_items_public_read" ON public.shop_bundle_items
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_bundle_items_admin_all" ON public.shop_bundle_items;
 CREATE POLICY "shop_bundle_items_admin_all" ON public.shop_bundle_items
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -378,9 +405,11 @@ CREATE TABLE IF NOT EXISTS public.shop_delivery_zones (
 
 ALTER TABLE public.shop_delivery_zones ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_zones_public_read" ON public.shop_delivery_zones;
 CREATE POLICY "shop_zones_public_read" ON public.shop_delivery_zones
   FOR SELECT USING (is_active = true);
 
+DROP POLICY IF EXISTS "shop_zones_admin_all" ON public.shop_delivery_zones;
 CREATE POLICY "shop_zones_admin_all" ON public.shop_delivery_zones
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -402,9 +431,11 @@ CREATE TABLE IF NOT EXISTS public.shop_delivery_settings (
 
 ALTER TABLE public.shop_delivery_settings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_delivery_settings_public_read" ON public.shop_delivery_settings;
 CREATE POLICY "shop_delivery_settings_public_read" ON public.shop_delivery_settings
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "shop_delivery_settings_admin_all" ON public.shop_delivery_settings;
 CREATE POLICY "shop_delivery_settings_admin_all" ON public.shop_delivery_settings
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -429,6 +460,7 @@ CREATE INDEX IF NOT EXISTS idx_shop_batches_status ON public.shop_delivery_batch
 
 ALTER TABLE public.shop_delivery_batches ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_batches_admin_all" ON public.shop_delivery_batches;
 CREATE POLICY "shop_batches_admin_all" ON public.shop_delivery_batches
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -473,11 +505,11 @@ CREATE INDEX IF NOT EXISTS idx_shop_orders_status  ON public.shop_orders (status
 
 ALTER TABLE public.shop_orders ENABLE ROW LEVEL SECURITY;
 
--- Logged-in owners see their own orders
+DROP POLICY IF EXISTS "shop_orders_owner_read" ON public.shop_orders;
 CREATE POLICY "shop_orders_owner_read" ON public.shop_orders
   FOR SELECT USING (user_id = auth.uid());
 
--- Service-role (server routes) handles inserts/updates — no anon insert policy needed
+DROP POLICY IF EXISTS "shop_orders_admin_all" ON public.shop_orders;
 CREATE POLICY "shop_orders_admin_all" ON public.shop_orders
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -502,6 +534,7 @@ CREATE INDEX IF NOT EXISTS idx_shop_order_items_order ON public.shop_order_items
 
 ALTER TABLE public.shop_order_items ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_order_items_owner_read" ON public.shop_order_items;
 CREATE POLICY "shop_order_items_owner_read" ON public.shop_order_items
   FOR SELECT USING (
     EXISTS (
@@ -510,6 +543,7 @@ CREATE POLICY "shop_order_items_owner_read" ON public.shop_order_items
     )
   );
 
+DROP POLICY IF EXISTS "shop_order_items_admin_all" ON public.shop_order_items;
 CREATE POLICY "shop_order_items_admin_all" ON public.shop_order_items
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -535,6 +569,7 @@ CREATE INDEX IF NOT EXISTS idx_shop_reminders_order  ON public.shop_reorder_remi
 
 ALTER TABLE public.shop_reorder_reminders ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "shop_reminders_admin_all" ON public.shop_reorder_reminders;
 CREATE POLICY "shop_reminders_admin_all" ON public.shop_reorder_reminders
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -550,10 +585,11 @@ CREATE TABLE IF NOT EXISTS public.shop_reminder_optouts (
 
 ALTER TABLE public.shop_reminder_optouts ENABLE ROW LEVEL SECURITY;
 
--- Public insert so the stop-reminders link works without login
+DROP POLICY IF EXISTS "shop_optouts_insert" ON public.shop_reminder_optouts;
 CREATE POLICY "shop_optouts_insert" ON public.shop_reminder_optouts
   FOR INSERT WITH CHECK (true);
 
+DROP POLICY IF EXISTS "shop_optouts_admin_all" ON public.shop_reminder_optouts;
 CREATE POLICY "shop_optouts_admin_all" ON public.shop_reminder_optouts
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
@@ -561,7 +597,6 @@ CREATE POLICY "shop_optouts_admin_all" ON public.shop_reminder_optouts
 
 
 -- ── Order ref sequence ────────────────────────────────────────
--- Generates DCG-SHOP-000123 style references via a sequence.
 
 CREATE SEQUENCE IF NOT EXISTS shop_order_ref_seq START 1;
 
