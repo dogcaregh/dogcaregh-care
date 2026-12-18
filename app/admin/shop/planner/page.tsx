@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = "force-dynamic";
 
@@ -136,7 +136,7 @@ export default function AdminPlannerPage() {
                         type="number"
                         step="0.1"
                         min="0"
-                        className="w-20 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-right text-sm text-white outline-none focus:border-[#00b096]/50"
+                        className="w-20 rounded-lg border border-white/30 bg-white/10 px-3 py-1.5 text-right text-sm text-white outline-none focus:border-[#00b096]/50"
                         value={val}
                         onChange={e => setActivityFactors(prev => ({ ...prev, [key]: Number(e.target.value) }))}
                       />
@@ -151,7 +151,7 @@ export default function AdminPlannerPage() {
                       step="1"
                       min="0"
                       max="100"
-                      className="w-20 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-right text-sm text-white outline-none focus:border-[#00b096]/50"
+                      className="w-20 rounded-lg border border-white/30 bg-white/10 px-3 py-1.5 text-right text-sm text-white outline-none focus:border-[#00b096]/50"
                       value={wetMixPct}
                       onChange={e => setWetMixPct(Number(e.target.value))}
                     />

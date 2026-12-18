@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = "force-dynamic";
 
@@ -118,7 +118,7 @@ export default function AdminBatchesPage() {
                   required
                   value={createDate}
                   onChange={e => setCreateDate(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50 [color-scheme:dark]"
+                  className="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50 [color-scheme:dark]"
                 />
               </div>
               <div>
@@ -126,7 +126,7 @@ export default function AdminBatchesPage() {
                 <select
                   value={createSlot}
                   onChange={e => setCreateSlot(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+                  className="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
                 >
                   <option value="wednesday">Wednesday</option>
                   <option value="sunday">Sunday</option>

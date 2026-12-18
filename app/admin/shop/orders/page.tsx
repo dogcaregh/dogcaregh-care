@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = "force-dynamic";
 
@@ -122,7 +122,7 @@ function AdminOrdersInner() {
           value={inputQ}
           onChange={e => setInputQ(e.target.value)}
           placeholder="Search ref, name, email…"
-          className="w-full max-w-sm rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+          className="w-full max-w-sm rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
         />
         <button
           type="submit"

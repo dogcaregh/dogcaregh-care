@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -282,7 +282,7 @@ export function ProductForm({ productId }: Props) {
               Product name *
             </label>
             <input
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
               placeholder="e.g. Royal Canin Maxi Adult"
               value={name}
               onChange={e => handleNameChange(e.target.value)}
@@ -294,7 +294,7 @@ export function ProductForm({ productId }: Props) {
               Slug *
             </label>
             <input
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-mono text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
               value={slug}
               onChange={e => { setSlug(e.target.value); setSlugManual(true); }}
             />
@@ -305,7 +305,7 @@ export function ProductForm({ productId }: Props) {
               Type
             </label>
             <select
-              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
               value={productType}
               onChange={e => setProductType(e.target.value as ShopProductType)}
             >
@@ -331,7 +331,7 @@ export function ProductForm({ productId }: Props) {
               <div className="flex gap-2">
                 <input
                   autoFocus
-                  className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                  className="flex-1 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
                   placeholder="Category name"
                   value={newCatName}
                   onChange={e => setNewCatName(e.target.value)}
@@ -349,7 +349,7 @@ export function ProductForm({ productId }: Props) {
               </div>
             ) : (
               <select
-                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
+                className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
                 value={categoryId}
                 onChange={e => setCategoryId(e.target.value)}
                 disabled={refsLoading}
@@ -384,7 +384,7 @@ export function ProductForm({ productId }: Props) {
               <div className="flex gap-2">
                 <input
                   autoFocus
-                  className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                  className="flex-1 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
                   placeholder="Brand name"
                   value={newBrandName}
                   onChange={e => setNewBrandName(e.target.value)}
@@ -402,7 +402,7 @@ export function ProductForm({ productId }: Props) {
               </div>
             ) : (
               <select
-                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
+                className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
                 value={brandId}
                 onChange={e => setBrandId(e.target.value)}
                 disabled={refsLoading}
@@ -426,7 +426,7 @@ export function ProductForm({ productId }: Props) {
               Status
             </label>
             <select
-              className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
               value={status}
               onChange={e => setStatus(e.target.value as ShopProductStatus)}
             >
@@ -454,7 +454,7 @@ export function ProductForm({ productId }: Props) {
               Short description
             </label>
             <input
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
               placeholder="One-line summary for product cards"
               value={shortDesc}
               onChange={e => setShortDesc(e.target.value)}
@@ -467,7 +467,7 @@ export function ProductForm({ productId }: Props) {
             </label>
             <textarea
               rows={5}
-              className="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+              className="w-full resize-y rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
               placeholder="Full product description shown on the product page"
               value={longDesc}
               onChange={e => setLongDesc(e.target.value)}
@@ -496,7 +496,7 @@ export function ProductForm({ productId }: Props) {
                     />
                   ) : field.type === "select" ? (
                     <select
-                      className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                      className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
                       value={String(attributes[field.key] ?? "")}
                       onChange={e => setAttributes(prev => ({ ...prev, [field.key]: e.target.value }))}
                     >
@@ -506,7 +506,7 @@ export function ProductForm({ productId }: Props) {
                   ) : (
                     <input
                       type={field.type === "number" ? "number" : "text"}
-                      className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+                      className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
                       value={String(attributes[field.key] ?? "")}
                       onChange={e => setAttributes(prev => ({
                         ...prev,

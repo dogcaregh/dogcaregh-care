@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ShopFoodForm, ShopSizeClass } from "@/types/shop";
 
@@ -54,7 +54,7 @@ export function FoodBlock({
             Food form
           </label>
           <select
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+            className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
             value={profile.food_form ?? ""}
             onChange={e => setProfile("food_form", (e.target.value as ShopFoodForm) || undefined)}
           >
@@ -71,7 +71,7 @@ export function FoodBlock({
           </label>
           <input
             type="number"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+            className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
             placeholder="e.g. 3800"
             value={profile.kcal_per_kg ?? ""}
             onChange={e => setProfile("kcal_per_kg", e.target.value ? Number(e.target.value) : undefined)}
@@ -88,7 +88,7 @@ export function FoodBlock({
             <input
               type="number"
               step="0.1"
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
+              className="w-full rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00b096]/50"
               placeholder="0.0"
               value={profile[key] != null ? String(profile[key]) : ""}
               onChange={e => setProfile(key, e.target.value ? Number(e.target.value) : undefined)}

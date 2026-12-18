@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = "force-dynamic";
 
@@ -105,13 +105,13 @@ function ProductsListInner() {
         {/* Filters */}
         <div className="mb-5 flex flex-wrap gap-3">
           <input
-            className="min-w-48 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
+            className="min-w-48 flex-1 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm text-white outline-none placeholder-white/30 focus:border-[#00b096]/50"
             placeholder="Search products…"
             value={q}
             onChange={e => setQ(e.target.value)}
           />
           <select
-            className="rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-2.5 text-sm text-white outline-none"
+            className="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm text-white outline-none"
             value={status}
             onChange={e => setStatus(e.target.value)}
           >
