@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart, lineKey } from "@/lib/shop/cart-context";
 import { DeliveryCountdown } from "@/components/shop/storefront/delivery-countdown";
@@ -43,10 +44,20 @@ export default function CartPage() {
             const key = lineKey(item);
             return (
               <div key={key} className="flex gap-4 rounded-2xl border border-gray-100 bg-white p-4">
-                <div
-                  className="h-20 w-20 flex-shrink-0 rounded-xl bg-gray-50 flex items-center justify-center text-gray-300 text-xs"
-                >
-                  {item.type === "bundle" ? "📦" : "img"}
+                <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-gray-50">
+                  {item.imageUrl ? (
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.productName}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-2xl">
+                      {item.type === "bundle" ? "📦" : "🐾"}
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-1 min-w-0 flex-col gap-1">
                   <p className="font-semibold text-sm" style={{ color: "#0a2e30" }}>{item.productName}</p>

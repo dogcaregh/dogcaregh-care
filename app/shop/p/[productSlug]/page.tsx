@@ -85,6 +85,7 @@ export default function ProductPage({ params }: { params: { productSlug: string 
 
   function handleAddToCart() {
     if (!selectedVariant || selectedVariant.availability === "unavailable") return;
+    const coverImg = images.find(i => !i.is_lifestyle) ?? images[0];
     const item: CartLineItem = {
       type: "variant",
       variantId: selectedVariant.id,
@@ -92,6 +93,7 @@ export default function ProductPage({ params }: { params: { productSlug: string 
       variantLabel: selectedVariant.label,
       quantity: qty,
       unitPricePesewas: selectedVariant.price_pesewas,
+      imageUrl: coverImg ? supabaseImgUrl(coverImg.storage_path) : undefined,
     };
     add(item);
     setAdded(true);

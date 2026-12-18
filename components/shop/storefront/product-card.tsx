@@ -70,6 +70,7 @@ export function ProductCard({ slug, name, short_desc, brandName, variants, image
       variantLabel: defaultVariant.label,
       quantity: 1,
       unitPricePesewas: defaultVariant.price_pesewas,
+      imageUrl: coverImage ? supabaseImgUrl(coverImage.storage_path) : undefined,
     };
     add(item);
     setAdded(true);

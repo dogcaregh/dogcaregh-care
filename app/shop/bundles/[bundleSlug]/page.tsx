@@ -12,7 +12,7 @@ import type { CartLineItem } from "@/types/shop";
 
 interface ProductImg { storage_path: string; alt: string; sort_order: number; is_lifestyle: boolean; }
 interface BundleVariant { id: string; label: string; price_pesewas: number; availability: string; weight_kg: number | null; shop_products: { id: string; name: string; slug: string; shop_brands: { name: string } | null; shop_product_images: ProductImg[]; } | null; }
-interface BundleItem { id: string; quantity: number; sort_order: number; shop_product_variants: BundleVariant | null; }
+interface BundleItem { id: string; quantity: number; shop_product_variants: BundleVariant | null; }
 interface Bundle {
   id: string; slug: string; name: string; short_desc: string | null; long_desc: string | null; hero_image: string | null;
   kind: string; pricing_mode: string; discount_pct: number | null; fixed_price_pesewas: number | null;
@@ -75,7 +75,7 @@ export default function BundleDetailPage({ params }: { params: { bundleSlug: str
     i => i.shop_product_variants?.availability === "unavailable"
   );
 
-  const sortedItems = [...bundle.shop_bundle_items].sort((a, b) => a.sort_order - b.sort_order);
+  const sortedItems = bundle.shop_bundle_items;
 
   function handleAddBundle() {
     if (unavailable) return;

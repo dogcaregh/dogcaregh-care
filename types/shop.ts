@@ -295,6 +295,7 @@ export interface CartLineItem {
   variantLabel: string;
   quantity: number;
   unitPricePesewas: number;
+  imageUrl?: string;
   bundleItems?: CartBundleItem[];
 }
 
