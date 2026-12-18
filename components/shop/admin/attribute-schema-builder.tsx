@@ -52,26 +52,26 @@ export function AttributeSchemaBuilder({ value, onChange }: Props) {
               {value.map((f) => (
                 <tr key={f.key} className="border-b border-white/5 last:border-0">
                   <td className="px-3 py-2 font-mono text-xs text-white/60">{f.key}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
-                      className="w-full bg-transparent text-sm text-white outline-none"
+                      className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50"
                       value={f.label}
                       onChange={e => updateField(f.key, { label: e.target.value })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <select
-                      className="bg-transparent text-sm text-white outline-none"
+                      className="rounded bg-[#0a2e30] border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50"
                       value={f.type}
                       onChange={e => updateField(f.key, { type: e.target.value as AttributeSchemaField["type"] })}
                     >
                       {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                     </select>
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     {f.type === "select" && (
                       <input
-                        className="w-full bg-transparent text-xs text-white/70 outline-none"
+                        className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/50"
                         placeholder="opt1,opt2,opt3"
                         value={f.options?.join(",") ?? ""}
                         onChange={e => updateField(f.key, { options: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })}

@@ -11,6 +11,9 @@ export type DraftVariant = Omit<ShopProductVariant, "id" | "created_at" | "produ
 
 const AVAILABILITY: ShopVariantAvailability[] = ["in_stock", "on_order", "unavailable"];
 
+const cell = "rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white outline-none focus:border-[#00b096]/50";
+const dimCell = "rounded bg-white/5 border border-white/10 px-2 py-1 text-sm text-white/70 placeholder-white/30 outline-none focus:border-[#00b096]/50";
+
 interface Props {
   variants: DraftVariant[];
   onChange: (variants: DraftVariant[]) => void;
@@ -41,7 +44,6 @@ export function VariantTable({ variants, onChange }: Props) {
   function remove(idx: number) {
     const v = variants[idx];
     if (v.id) {
-      // Mark for deletion; will be flushed on next save
       onChange(variants.map((item, i) => i === idx ? { ...item, _deleted: true } : item));
     } else {
       onChange(variants.filter((_, i) => i !== idx));
@@ -57,7 +59,7 @@ export function VariantTable({ variants, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-xl border border-white/10">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs text-white/40">
               <th className="px-3 py-2 font-semibold">Default</th>
@@ -91,7 +93,6 @@ export function VariantTable({ variants, onChange }: Props) {
                       className="accent-[#00b096]"
                       onChange={e => {
                         const checked = e.target.checked;
-                        // only one default allowed — unset others when setting this one
                         onChange(variants.map((item) =>
                           variants.indexOf(item) === idx
                             ? { ...item, is_default: checked, _dirty: true }
@@ -101,72 +102,74 @@ export function VariantTable({ variants, onChange }: Props) {
                       }}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
-                      className="w-28 bg-transparent text-white outline-none placeholder-white/30"
+                      className={`w-32 ${cell} placeholder-white/30`}
                       placeholder="e.g. 10 kg"
                       value={v.label}
                       onChange={e => update(idx, { label: e.target.value })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
                       type="number"
                       step="0.001"
-                      className="w-20 bg-transparent text-white outline-none"
+                      className={`w-20 ${cell}`}
+                      placeholder="—"
                       value={v.weight_kg ?? ""}
                       onChange={e => update(idx, { weight_kg: e.target.value ? Number(e.target.value) : null })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
                       type="number"
                       step="1"
-                      className="w-20 bg-transparent text-white outline-none"
+                      className={`w-20 ${cell} placeholder-white/30`}
                       placeholder="—"
                       value={v.net_qty_g ?? ""}
                       onChange={e => update(idx, { net_qty_g: e.target.value ? Number(e.target.value) : null })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
                       type="number"
                       step="0.01"
-                      className="w-24 bg-transparent text-white outline-none"
+                      className={`w-24 ${cell}`}
                       value={pesewasToGhs(v.price_pesewas)}
                       onChange={e => update(idx, { price_pesewas: ghsToPesewas(Number(e.target.value)) })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
                       type="number"
                       step="0.01"
-                      className="w-24 bg-transparent text-white/60 outline-none"
+                      className={`w-24 ${dimCell}`}
                       placeholder="—"
                       value={v.compare_at_pesewas != null ? pesewasToGhs(v.compare_at_pesewas) : ""}
                       onChange={e => update(idx, { compare_at_pesewas: e.target.value ? ghsToPesewas(Number(e.target.value)) : null })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
                       type="number"
                       step="0.01"
-                      className="w-24 bg-transparent text-white/60 outline-none"
+                      className={`w-24 ${dimCell}`}
                       placeholder="—"
                       value={v.cost_pesewas != null ? pesewasToGhs(v.cost_pesewas) : ""}
                       onChange={e => update(idx, { cost_pesewas: e.target.value ? ghsToPesewas(Number(e.target.value)) : null })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <input
-                      className="w-24 bg-transparent text-xs text-white/60 outline-none"
+                      className={`w-24 ${dimCell} text-xs`}
+                      placeholder="—"
                       value={v.sku ?? ""}
                       onChange={e => update(idx, { sku: e.target.value || null })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-1.5">
                     <select
-                      className="bg-transparent text-xs text-white/70 outline-none"
+                      className="rounded bg-[#0a2e30] border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-[#00b096]/50"
                       value={v.availability}
                       onChange={e => update(idx, { availability: e.target.value as ShopVariantAvailability })}
                     >

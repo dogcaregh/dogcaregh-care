@@ -72,6 +72,7 @@ export function ProductForm({ productId }: Props) {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [allergens, setAllergens] = useState<Allergen[]>([]);
 
+  const [refsLoading, setRefsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -87,6 +88,7 @@ export function ProductForm({ productId }: Props) {
   const selectedCategory = categories.find(c => c.id === categoryId);
 
   useEffect(() => {
+    setRefsLoading(true);
     Promise.all([
       fetch("/api/shop/admin/categories").then(r => r.json()),
       fetch("/api/shop/admin/brands").then(r => r.json()),
@@ -95,6 +97,7 @@ export function ProductForm({ productId }: Props) {
       setCategories(cats ?? []);
       setBrands(brds ?? []);
       setAllergens(allgs ?? []);
+      setRefsLoading(false);
     });
   }, []);
 
@@ -346,14 +349,21 @@ export function ProductForm({ productId }: Props) {
               </div>
             ) : (
               <select
-                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
                 value={categoryId}
                 onChange={e => setCategoryId(e.target.value)}
+                disabled={refsLoading}
               >
-                <option value="">— none —</option>
-                {categories.map(c => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
+                {refsLoading ? (
+                  <option value="">Loading…</option>
+                ) : (
+                  <>
+                    <option value="">— none —</option>
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </>
+                )}
               </select>
             )}
           </div>
@@ -392,14 +402,21 @@ export function ProductForm({ productId }: Props) {
               </div>
             ) : (
               <select
-                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50"
+                className="w-full rounded-xl border border-white/10 bg-[#0a2e30] px-4 py-3 text-white outline-none focus:border-[#00b096]/50 disabled:opacity-50"
                 value={brandId}
                 onChange={e => setBrandId(e.target.value)}
+                disabled={refsLoading}
               >
-                <option value="">— none —</option>
-                {brands.map(b => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
+                {refsLoading ? (
+                  <option value="">Loading…</option>
+                ) : (
+                  <>
+                    <option value="">— none —</option>
+                    {brands.map(b => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </>
+                )}
               </select>
             )}
           </div>
