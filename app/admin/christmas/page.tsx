@@ -94,7 +94,7 @@ const CARDS = [
     accent: "#00b096",
     bg: "linear-gradient(145deg, #061a1c 0%, #0d3326 60%, #071c1e 100%)",
     getValue: (s: Stats) => s.totalBookings.toLocaleString("en-GH"),
-    getSub: (s: Stats) => `Across ${s.totalActiveClients} clients & ${s.totalActiveProviders} providers`,
+    getSub: () => "Every booking was a wag, a walk, and a memory made. Merry Christmas! 🎄",
     isName: false,
   },
   {
@@ -104,7 +104,7 @@ const CARDS = [
     accent: "#d4af37",
     bg: "linear-gradient(145deg, #130e00 0%, #2a1f00 60%, #1a1200 100%)",
     getValue: (s: Stats) => fmtGHS(s.totalCommission),
-    getSub: () => "25% commission earned all time",
+    getSub: () => "Proof that doing good and doing well go paw in paw. Happy New Year! ✨",
     isName: false,
   },
   {
@@ -114,7 +114,7 @@ const CARDS = [
     accent: "#34d399",
     bg: "linear-gradient(145deg, #061a14 0%, #0a2e1e 60%, #071c1e 100%)",
     getValue: (s: Stats) => fmtGHS(s.totalGMV),
-    getSub: () => "Gross value of all completed bookings",
+    getSub: () => "The trust Ghana's dog owners placed in us this year. Season's greetings! 🌟",
     isName: false,
   },
   {
@@ -124,7 +124,7 @@ const CARDS = [
     accent: "#fbbf24",
     bg: "linear-gradient(145deg, #130c00 0%, #251800 60%, #1a1000 100%)",
     getValue: (s: Stats) => s.bestProviderName,
-    getSub: (s: Stats) => `${s.bestProviderCount} completed bookings`,
+    getSub: (s: Stats) => `${s.bestProviderCount} bookings — our MVP this year. Thank you for going above and beyond! 🎅`,
     isName: true,
   },
   {
@@ -134,7 +134,7 @@ const CARDS = [
     accent: "#a78bfa",
     bg: "linear-gradient(145deg, #0a0718 0%, #160e28 60%, #0e0a1e 100%)",
     getValue: (s: Stats) => s.bestClientName,
-    getSub: (s: Stats) => `${s.bestClientCount} bookings — most of any client`,
+    getSub: (s: Stats) => `${s.bestClientCount} bookings — your loyalty made our year. Wishing you a wonderful Christmas! 🎁`,
     isName: true,
   },
   {
@@ -144,7 +144,7 @@ const CARDS = [
     accent: "#fb923c",
     bg: "linear-gradient(145deg, #160800 0%, #2a1200 60%, #1a0a00 100%)",
     getValue: (s: Stats) => s.uniqueDogs.toLocaleString("en-GH"),
-    getSub: (s: Stats) => `Avg rating ${s.avgRating > 0 ? s.avgRating.toFixed(1) + " ★" : "—"} from clients`,
+    getSub: () => "Every paw print left a mark on our hearts. Here's to more in 2027! 🎉",
     isName: false,
   },
 ];
