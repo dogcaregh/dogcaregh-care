@@ -44,12 +44,15 @@ function computeStats(data: ReportData): Stats {
   const totalGMV = done.reduce((s, b) => s + (+(b.gross_amount ?? 0)), 0);
   const totalCommission = done.reduce((s, b) => s + (+(b.commission_amount ?? 0)), 0);
 
-  // Best provider — exclude providers whose user is an admin
+  // Best provider — only verified providers, exclude admin users
+  const verifiedProviderIds = new Set(
+    data.providers
+      .filter((p: RProvider) => p.verified === true && !adminIds.has(p.user_id))
+      .map((p: RProvider) => p.id)
+  );
   const provMap: Record<string, number> = {};
   done.forEach(b => {
-    if (!b.provider_id) return;
-    const rec = data.providers.find((p: RProvider) => p.id === b.provider_id);
-    if (rec && adminIds.has(rec.user_id)) return;
+    if (!b.provider_id || !verifiedProviderIds.has(b.provider_id)) return;
     provMap[b.provider_id] = (provMap[b.provider_id] ?? 0) + 1;
   });
   const [bestProvId, bestProvCount] = (Object.entries(provMap).sort((a, b) => b[1] - a[1])[0] ?? ["", 0]) as [string, number];
