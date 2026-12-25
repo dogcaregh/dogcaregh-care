@@ -37,7 +37,7 @@ type Stats = {
 };
 
 function computeStats(data: ReportData): Stats {
-  const done = data.bookings.filter((b: RBooking) => b.status === "completed");
+  const done = data.bookings.filter((b: RBooking) => b.status === "closed");
 
   const totalGMV = done.reduce((s, b) => s + (+(b.gross_amount ?? 0)), 0);
   const totalCommission = done.reduce((s, b) => s + (+(b.commission_amount ?? 0)), 0);
