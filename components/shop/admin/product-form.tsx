@@ -1,7 +1,6 @@
 ﻿"use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useRef } from "react";
 import type {
   ShopProduct,
   ShopProductType,
@@ -48,8 +47,11 @@ const iStyle: React.CSSProperties = {
 };
 
 export function ProductForm({ productId }: Props) {
-  const router = useRouter();
-  const isNew = !productId;
+  const [resolvedId, setResolvedId] = useState<string | undefined>(productId);
+  const isNew = !resolvedId;
+  const skipNextFetchRef = useRef(false);
+  const imagesSectionRef = useRef<HTMLDivElement>(null);
+  const [justCreated, setJustCreated] = useState(false);
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -107,8 +109,9 @@ export function ProductForm({ productId }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!productId) return;
-    fetch(`/api/shop/admin/products/${productId}`)
+    if (!resolvedId) return;
+    if (skipNextFetchRef.current) { skipNextFetchRef.current = false; return; }
+    fetch(`/api/shop/admin/products/${resolvedId}`)
       .then(r => r.json())
       .then((p: ShopProduct & {
         shop_product_variants?: DraftVariant[];
@@ -134,7 +137,16 @@ export function ProductForm({ productId }: Props) {
         const fp = p.shop_food_profiles?.[0];
         if (fp) setFoodProfile(fp);
       });
-  }, [productId]);
+  }, [resolvedId]);
+
+  useEffect(() => {
+    if (!justCreated) return;
+    const t = setTimeout(() => {
+      imagesSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setJustCreated(false);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [justCreated]);
 
   function handleNameChange(v: string) {
     setName(v);
@@ -197,7 +209,7 @@ export function ProductForm({ productId }: Props) {
       size_classes: sizeClasses,
     };
 
-    const url = isNew ? "/api/shop/admin/products" : `/api/shop/admin/products/${productId}`;
+    const url = isNew ? "/api/shop/admin/products" : `/api/shop/admin/products/${resolvedId}`;
     const res = await fetch(url, {
       method: isNew ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -214,11 +226,15 @@ export function ProductForm({ productId }: Props) {
     const savedProduct = await res.json() as ShopProduct;
 
     if (isNew) {
-      router.push(`/admin/shop/products/${savedProduct.id}`);
+      skipNextFetchRef.current = true;
+      setResolvedId(savedProduct.id);
+      setJustCreated(true);
+      window.history.replaceState(null, "", `/admin/shop/products/${savedProduct.id}`);
+      setSaving(false);
       return;
     }
 
-    const pid = productId!;
+    const pid = resolvedId!;
 
     // Save food profile
     if (productType === "food") {
@@ -278,6 +294,14 @@ export function ProductForm({ productId }: Props) {
 
   return (
     <div className="space-y-8">
+      {justCreated && (
+        <div
+          className="rounded-xl px-4 py-3 text-sm font-semibold"
+          style={{ backgroundColor: "rgba(0,176,150,.12)", color: "#00b096" }}
+        >
+          Product created — now add images and variants below.
+        </div>
+      )}
       {/* Basic info */}
       <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
         <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Basic info</h2>
@@ -562,12 +586,12 @@ export function ProductForm({ productId }: Props) {
         </section>
       )}
 
-      {/* Images — only on edit page */}
-      {!isNew && productId && (
-        <section className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
+      {/* Images — visible after product is created */}
+      {!isNew && resolvedId && (
+        <section ref={imagesSectionRef} className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
           <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white/50">Images</h2>
           <ImageManager
-            productId={productId}
+            productId={resolvedId}
             images={images}
             onChange={setImages}
           />
@@ -579,7 +603,6 @@ export function ProductForm({ productId }: Props) {
         <div>
           {error && <p className="text-sm text-red-400">{error}</p>}
           {saved && <p className="text-sm" style={{ color: "#00b096" }}>Saved successfully</p>}
-          {isNew && <p className="text-xs text-white/40">Create the product first, then add variants and images.</p>}
         </div>
         <button
           type="button"
