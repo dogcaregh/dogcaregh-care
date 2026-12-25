@@ -17,3 +17,10 @@ body {
     text-wrap: balance;
   }
 }
+
+/* Admin shell: dark native select dropdowns */
+.admin-shell select,
+.admin-shell select option {
+  background-color: #0d2426;
+  color: white;
+}
