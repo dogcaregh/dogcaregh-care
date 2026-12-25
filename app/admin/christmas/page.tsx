@@ -72,7 +72,7 @@ function computeStats(data: ReportData): Stats {
   };
 }
 
-// ── Card component ─────────────────────────────────────────────────────────
+// ── Card definitions ───────────────────────────────────────────────────────
 
 const CARDS = [
   {
@@ -80,127 +80,175 @@ const CARDS = [
     icon: "🎄",
     label: "Bookings Completed",
     accent: "#00b096",
-    bg: "linear-gradient(135deg, #071c1e 0%, #0d2f24 100%)",
+    bg: "linear-gradient(145deg, #061a1c 0%, #0d3326 60%, #071c1e 100%)",
     getValue: (s: Stats) => s.totalBookings.toLocaleString("en-GH"),
     getSub: (s: Stats) => `Across ${s.totalActiveClients} clients & ${s.totalActiveProviders} providers`,
+    isName: false,
   },
   {
     id: "commission",
     icon: "🏆",
     label: "Platform Revenue",
     accent: "#d4af37",
-    bg: "linear-gradient(135deg, #1a1200 0%, #2a1e00 100%)",
+    bg: "linear-gradient(145deg, #130e00 0%, #2a1f00 60%, #1a1200 100%)",
     getValue: (s: Stats) => fmtGHS(s.totalCommission),
-    getSub: () => "25% commission earned",
+    getSub: () => "25% commission earned all time",
+    isName: false,
   },
   {
     id: "gmv",
     icon: "💰",
     label: "Total Booking Value",
     accent: "#34d399",
-    bg: "linear-gradient(135deg, #071c1e 0%, #0a2a1a 100%)",
+    bg: "linear-gradient(145deg, #061a14 0%, #0a2e1e 60%, #071c1e 100%)",
     getValue: (s: Stats) => fmtGHS(s.totalGMV),
-    getSub: () => "Gross merchandise value",
+    getSub: () => "Gross value of all completed bookings",
+    isName: false,
   },
   {
     id: "provider",
     icon: "⭐",
     label: "Top Provider",
     accent: "#fbbf24",
-    bg: "linear-gradient(135deg, #1a1000 0%, #251800 100%)",
+    bg: "linear-gradient(145deg, #130c00 0%, #251800 60%, #1a1000 100%)",
     getValue: (s: Stats) => s.bestProviderName,
     getSub: (s: Stats) => `${s.bestProviderCount} completed bookings`,
+    isName: true,
   },
   {
     id: "client",
     icon: "👑",
     label: "Most Loyal Client",
     accent: "#a78bfa",
-    bg: "linear-gradient(135deg, #0e0a1e 0%, #180f2a 100%)",
+    bg: "linear-gradient(145deg, #0a0718 0%, #160e28 60%, #0e0a1e 100%)",
     getValue: (s: Stats) => s.bestClientName,
-    getSub: (s: Stats) => `${s.bestClientCount} bookings this year`,
+    getSub: (s: Stats) => `${s.bestClientCount} bookings — most of any client`,
+    isName: true,
   },
   {
     id: "dogs",
     icon: "🐾",
     label: "Dogs Cared For",
     accent: "#fb923c",
-    bg: "linear-gradient(135deg, #1a0a00 0%, #251200 100%)",
+    bg: "linear-gradient(145deg, #160800 0%, #2a1200 60%, #1a0a00 100%)",
     getValue: (s: Stats) => s.uniqueDogs.toLocaleString("en-GH"),
-    getSub: (s: Stats) => `Avg ${s.avgRating > 0 ? s.avgRating.toFixed(1) + " ★ rating" : "no ratings yet"}`,
+    getSub: (s: Stats) => `Avg rating ${s.avgRating > 0 ? s.avgRating.toFixed(1) + " ★" : "—"} from clients`,
+    isName: false,
   },
 ];
 
-function StatCard({
-  card,
-  stats,
-  large,
-}: {
-  card: typeof CARDS[0];
-  stats: Stats;
-  large?: boolean;
-}) {
+// ── Card component ─────────────────────────────────────────────────────────
+
+function StatCard({ card, stats }: { card: typeof CARDS[0]; stats: Stats }) {
   const value = card.getValue(stats);
   const sub = card.getSub(stats);
-  const isTextValue = isNaN(Number(value.replace(/[,\s]/g, "")));
 
   return (
     <div
-      className="relative overflow-hidden rounded-3xl flex flex-col items-center justify-between p-7 print-card"
+      className="relative overflow-hidden rounded-3xl flex flex-col print-card"
       style={{
         background: card.bg,
-        border: "1px solid rgba(255,255,255,0.08)",
-        aspectRatio: "1 / 1",
-        minHeight: large ? 380 : 280,
+        boxShadow: `0 0 0 1px rgba(255,255,255,0.08), 0 8px 32px rgba(0,0,0,0.6), 0 0 60px ${card.accent}18`,
+        minHeight: 460,
       }}
     >
-      {/* Corner sparkles */}
-      <span className="absolute left-4 top-4 text-xs opacity-30" style={{ color: card.accent }}>✦ ✦</span>
-      <span className="absolute right-4 bottom-4 text-xs opacity-30" style={{ color: card.accent }}>✦ ✦</span>
+      {/* Top accent bar */}
+      <div style={{ height: 5, background: `linear-gradient(90deg, ${card.accent}, ${card.accent}88)`, flexShrink: 0 }} />
 
-      {/* Subtle glow circle */}
+      {/* Dot grid texture */}
       <div
-        className="absolute inset-0 rounded-3xl opacity-10 pointer-events-none"
-        style={{ background: `radial-gradient(circle at 50% 30%, ${card.accent}, transparent 65%)` }}
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(circle, ${card.accent}20 1.5px, transparent 1.5px)`,
+          backgroundSize: "26px 26px",
+        }}
       />
 
-      {/* Top: icon */}
-      <div className="relative z-10 flex flex-col items-center gap-1 w-full">
-        <span style={{ fontSize: large ? 48 : 36 }}>{card.icon}</span>
-        <p
-          className="text-center font-bold uppercase tracking-widest"
-          style={{ color: card.accent, fontSize: large ? 11 : 9, letterSpacing: "0.15em" }}
-        >
-          {card.label}
-        </p>
+      {/* Centre radial glow */}
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          top: "30%", left: "50%", transform: "translateX(-50%)",
+          width: "120%", height: "55%",
+          background: `radial-gradient(ellipse, ${card.accent}20 0%, transparent 70%)`,
+        }}
+      />
+
+      {/* Giant watermark icon */}
+      <div
+        className="absolute pointer-events-none select-none"
+        style={{
+          bottom: "10%", right: "-4%",
+          fontSize: 200,
+          lineHeight: 1,
+          opacity: 0.07,
+          transform: "rotate(-8deg)",
+          userSelect: "none",
+        }}
+      >
+        {card.icon}
       </div>
 
-      {/* Middle: big value */}
-      <div className="relative z-10 flex-1 flex items-center justify-center w-full px-2">
-        <p
-          className="text-center font-extrabold leading-none break-words w-full"
-          style={{
-            color: "white",
-            fontSize: isTextValue
-              ? (large ? "clamp(24px,6vw,42px)" : "clamp(20px,5vw,32px)")
-              : (large ? "clamp(28px,7vw,52px)" : "clamp(22px,5vw,38px)"),
-          }}
-        >
-          {value}
-        </p>
-      </div>
+      {/* Content */}
+      <div className="relative z-10 flex flex-col flex-1 p-8 gap-6">
 
-      {/* Bottom: sub + logo */}
-      <div className="relative z-10 flex flex-col items-center gap-2 w-full">
-        <p className="text-center text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-          {sub}
-        </p>
-        <div className="flex items-center gap-2 mt-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/weblogo.png" alt="DogCareGH" style={{ height: large ? 22 : 18, width: "auto", filter: "brightness(0) invert(1)", opacity: 0.85 }} />
-          <span className="font-semibold" style={{ color: "rgba(255,255,255,0.35)", fontSize: 9, letterSpacing: "0.12em" }}>
-            2026
+        {/* Label row */}
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-11 w-11 items-center justify-center rounded-2xl text-2xl shrink-0"
+            style={{ background: `${card.accent}18`, border: `1px solid ${card.accent}30` }}
+          >
+            {card.icon}
           </span>
+          <p
+            className="font-black uppercase"
+            style={{ color: card.accent, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.3 }}
+          >
+            {card.label}
+          </p>
+        </div>
+
+        {/* Big value */}
+        <div className="flex-1 flex flex-col justify-center">
+          <p
+            className="font-black leading-none"
+            style={{
+              color: "white",
+              fontSize: card.isName ? "clamp(38px, 7vw, 58px)" : "clamp(44px, 8vw, 72px)",
+              textShadow: `0 0 60px ${card.accent}60`,
+              wordBreak: "break-word",
+            }}
+          >
+            {value}
+          </p>
+          <p
+            className="mt-3 font-medium"
+            style={{ color: "rgba(255,255,255,0.45)", fontSize: 14 }}
+          >
+            {sub}
+          </p>
+        </div>
+
+        {/* Logo bar */}
+        <div
+          className="flex items-center justify-between pt-4"
+          style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/weblogo.png"
+            alt="DogCareGH"
+            style={{ height: 30, width: "auto", filter: "brightness(0) invert(1)", opacity: 0.9 }}
+          />
+          <div className="flex items-center gap-2">
+            <div style={{ width: 6, height: 6, borderRadius: "50%", background: card.accent }} />
+            <span
+              className="font-bold"
+              style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, letterSpacing: "0.12em" }}
+            >
+              2026
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -228,28 +276,30 @@ export default function ChristmasPage() {
         @media print {
           .no-print { display: none !important; }
           body, .admin-shell { background: #071c1e !important; }
-          .print-card { break-inside: avoid; page-break-inside: avoid; }
-          .print-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+          .print-card { break-inside: avoid; page-break-inside: avoid; min-height: 420px !important; }
+          .print-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
         }
       `}</style>
 
       <div className="no-print"><AdminNav /></div>
 
-      <main className="mx-auto max-w-5xl px-4 py-10 md:px-12">
+      <main className="mx-auto max-w-4xl px-4 py-10 md:px-10">
         {/* Header */}
         <div className="mb-10 text-center">
-          <p className="mb-2 text-2xl">🎄 ❄️ 🎅</p>
-          <h1 className="text-3xl font-extrabold text-white md:text-4xl">
-            DogCareGH <span style={{ color: "#d4af37" }}>2026</span> Year in Review
+          <p className="mb-3 text-3xl tracking-wide">🎄 ❄️ 🎅</p>
+          <h1 className="text-4xl font-black text-white md:text-5xl tracking-tight">
+            DogCareGH <span style={{ color: "#d4af37" }}>2026</span>
           </h1>
-          <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="mt-1 text-lg font-semibold" style={{ color: "rgba(255,255,255,0.4)" }}>
+            Year in Review
+          </p>
+          <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
             Thank you for an incredible year of dog care in Ghana 🐾
           </p>
-
-          <div className="no-print mt-5 flex justify-center gap-3">
+          <div className="no-print mt-6 flex justify-center">
             <button
               onClick={() => window.print()}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-80"
+              className="rounded-xl px-6 py-3 text-sm font-bold text-white transition hover:opacity-80"
               style={{ backgroundColor: "#00b096" }}
             >
               🖨 Print / Save cards
@@ -269,14 +319,13 @@ export default function ChristmasPage() {
         )}
 
         {stats && (
-          <div className="print-grid grid grid-cols-2 gap-5 sm:grid-cols-3">
+          <div className="print-grid grid grid-cols-1 gap-5 sm:grid-cols-2">
             {CARDS.map(card => (
               <StatCard key={card.id} card={card} stats={stats} />
             ))}
           </div>
         )}
 
-        {/* Footer */}
         {stats && (
           <p className="no-print mt-8 text-center text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>
             All-time figures · generated {new Date().toLocaleDateString("en-GH", { day: "numeric", month: "long", year: "numeric" })}
