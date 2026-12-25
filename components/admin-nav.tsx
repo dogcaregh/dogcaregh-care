@@ -24,6 +24,7 @@ const LINKS: NavItem[] = [
   { href: "/admin/refunds",       label: "Refunds"      },
   { href: "/admin/disputes",      label: "Disputes"     },
   { href: "/admin/verification",  label: "Applicants"   },
+  { href: "/admin/christmas",     label: "🎄 Wrapped"   },
   { divider: true,                label: "Shop"         },
   { href: "/admin/shop",          label: "Shop",        shopGroup: true },
   { href: "/admin/shop/products", label: "Products",    shopGroup: true },
