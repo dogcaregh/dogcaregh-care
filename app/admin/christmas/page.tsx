@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAdminGuard } from "@/lib/use-admin-guard";
 import { AdminNav } from "@/components/admin-nav";
 import type { ReportData, RBooking, RUser, RProvider } from "@/lib/report-html";
@@ -38,18 +38,30 @@ type Stats = {
 
 function computeStats(data: ReportData): Stats {
   const done = data.bookings.filter((b: RBooking) => b.status === "closed");
+  const adminIds = new Set(data.users.filter((u: RUser) => u.role === "admin").map(u => u.id));
+  const providerUserIds = new Set(data.providers.map((p: RProvider) => p.user_id));
 
   const totalGMV = done.reduce((s, b) => s + (+(b.gross_amount ?? 0)), 0);
   const totalCommission = done.reduce((s, b) => s + (+(b.commission_amount ?? 0)), 0);
 
+  // Best provider — exclude providers whose user is an admin
   const provMap: Record<string, number> = {};
-  done.forEach(b => { if (b.provider_id) provMap[b.provider_id] = (provMap[b.provider_id] ?? 0) + 1; });
+  done.forEach(b => {
+    if (!b.provider_id) return;
+    const rec = data.providers.find((p: RProvider) => p.id === b.provider_id);
+    if (rec && adminIds.has(rec.user_id)) return;
+    provMap[b.provider_id] = (provMap[b.provider_id] ?? 0) + 1;
+  });
   const [bestProvId, bestProvCount] = (Object.entries(provMap).sort((a, b) => b[1] - a[1])[0] ?? ["", 0]) as [string, number];
   const bestProvRecord = data.providers.find((p: RProvider) => p.id === bestProvId);
   const bestProvUser = data.users.find((u: RUser) => u.id === bestProvRecord?.user_id);
 
+  // Best client — exclude admins and providers (who may book test jobs)
   const clientMap: Record<string, number> = {};
-  done.forEach(b => { clientMap[b.owner_id] = (clientMap[b.owner_id] ?? 0) + 1; });
+  done.forEach(b => {
+    if (adminIds.has(b.owner_id) || providerUserIds.has(b.owner_id)) return;
+    clientMap[b.owner_id] = (clientMap[b.owner_id] ?? 0) + 1;
+  });
   const [bestClientId, bestClientCount] = (Object.entries(clientMap).sort((a, b) => b[1] - a[1])[0] ?? ["", 0]) as [string, number];
   const bestClientUser = data.users.find((u: RUser) => u.id === bestClientId);
 
@@ -142,9 +154,40 @@ const CARDS = [
 function StatCard({ card, stats }: { card: typeof CARDS[0]; stats: Stats }) {
   const value = card.getValue(stats);
   const sub = card.getSub(stats);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [downloading, setDownloading] = useState(false);
+
+  async function downloadImage() {
+    if (!cardRef.current) return;
+    setDownloading(true);
+    const html2canvas = (await import("html2canvas")).default;
+    const canvas = await html2canvas(cardRef.current, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: null,
+      logging: false,
+    });
+    const link = document.createElement("a");
+    link.download = `dogcaregh-2026-${card.id}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setDownloading(false);
+  }
 
   return (
+    <div className="group relative">
+      {/* Download button — shown on hover */}
+      <button
+        onClick={downloadImage}
+        disabled={downloading}
+        className="no-print absolute -top-3 -right-3 z-20 flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-60"
+        style={{ backgroundColor: card.accent }}
+      >
+        {downloading ? "…" : "⬇ Save"}
+      </button>
+
     <div
+      ref={cardRef}
       className="relative overflow-hidden rounded-3xl flex flex-col print-card"
       style={{
         background: card.bg,
@@ -251,6 +294,7 @@ function StatCard({ card, stats }: { card: typeof CARDS[0]; stats: Stats }) {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
