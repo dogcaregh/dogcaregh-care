@@ -190,15 +190,16 @@ function StatCard({
         </p>
       </div>
 
-      {/* Bottom: sub + branding */}
-      <div className="relative z-10 flex flex-col items-center gap-1.5 w-full">
+      {/* Bottom: sub + logo */}
+      <div className="relative z-10 flex flex-col items-center gap-2 w-full">
         <p className="text-center text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
           {sub}
         </p>
-        <div className="flex items-center gap-1.5 mt-1">
-          <span style={{ color: card.accent, fontSize: 10, opacity: 0.7 }}>🐶</span>
-          <span className="font-semibold" style={{ color: "rgba(255,255,255,0.3)", fontSize: 9, letterSpacing: "0.12em" }}>
-            DOGCAREGH · 2026
+        <div className="flex items-center gap-2 mt-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/weblogo.png" alt="DogCareGH" style={{ height: large ? 22 : 18, width: "auto", filter: "brightness(0) invert(1)", opacity: 0.85 }} />
+          <span className="font-semibold" style={{ color: "rgba(255,255,255,0.35)", fontSize: 9, letterSpacing: "0.12em" }}>
+            2026
           </span>
         </div>
       </div>
