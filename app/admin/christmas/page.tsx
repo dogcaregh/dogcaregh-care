@@ -198,7 +198,7 @@ function StatCard({
         <div className="flex items-center gap-1.5 mt-1">
           <span style={{ color: card.accent, fontSize: 10, opacity: 0.7 }}>🐶</span>
           <span className="font-semibold" style={{ color: "rgba(255,255,255,0.3)", fontSize: 9, letterSpacing: "0.12em" }}>
-            DOGCAREGH · 2024
+            DOGCAREGH · 2026
           </span>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function ChristmasPage() {
         <div className="mb-10 text-center">
           <p className="mb-2 text-2xl">🎄 ❄️ 🎅</p>
           <h1 className="text-3xl font-extrabold text-white md:text-4xl">
-            DogCareGH <span style={{ color: "#d4af37" }}>2024</span> Year in Review
+            DogCareGH <span style={{ color: "#d4af37" }}>2026</span> Year in Review
           </h1>
           <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
             Thank you for an incredible year of dog care in Ghana 🐾
