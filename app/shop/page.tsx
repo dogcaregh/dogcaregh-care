@@ -76,10 +76,22 @@ export default function ShopLandingPage() {
   return (
     <main>
       {/* Hero */}
-      <section
-        className="relative flex min-h-[520px] flex-col items-center justify-center px-4 py-20 text-center md:min-h-[600px]"
-        style={{ backgroundColor: "#0a2e30" }}
-      >
+      <section className="relative flex min-h-[560px] flex-col items-center justify-center px-4 py-24 text-center md:min-h-[640px]">
+        {/* Background image */}
+        <Image
+          src="/services/dog-daycare.jpg"
+          alt=""
+          fill
+          className="object-cover object-center"
+          sizes="100vw"
+          priority
+          aria-hidden="true"
+        />
+        {/* Dark overlay */}
+        <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(10,46,48,0.82) 0%, rgba(10,46,48,0.72) 60%, rgba(10,46,48,0.88) 100%)" }} />
+        {/* Teal glow */}
+        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 50% at 50% 40%, rgba(0,176,150,0.15), transparent)" }} />
+
         <div className="relative z-10 mx-auto max-w-2xl">
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest" style={{ color: "#00b096" }}>
             Premium dog food · Delivered twice a week
@@ -100,7 +112,7 @@ export default function ShopLandingPage() {
             </Link>
             <Link
               href="/shop/c/dog-food"
-              className="rounded-2xl border border-white/20 px-7 py-3.5 text-sm font-semibold text-white transition hover:border-white/40"
+              className="rounded-2xl border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
             >
               Shop dog food →
             </Link>
@@ -119,32 +131,41 @@ export default function ShopLandingPage() {
       {/* Diet planner CTA */}
       <section className="mx-auto max-w-6xl px-4 py-12 md:px-12">
         <div
-          className="relative overflow-hidden rounded-3xl px-8 py-10 md:px-12 md:py-12"
+          className="relative flex flex-col overflow-hidden rounded-3xl md:flex-row"
           style={{ background: "linear-gradient(135deg, #0a2e30 0%, #0d3d40 100%)" }}
         >
-          <div className="relative z-10 max-w-xl">
+          {/* Text side */}
+          <div className="relative z-10 flex flex-1 flex-col justify-center px-8 py-10 md:px-12 md:py-12">
             <p className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "#00b096" }}>
               Free · Takes 2 minutes
             </p>
             <h2 className="mb-3 text-2xl font-bold text-white md:text-3xl">
-              What should my dog eat?
+              Not sure what your dog should eat?
             </h2>
             <p className="mb-6 text-white/70">
               Enter your dog&apos;s breed, age and any allergies. We&apos;ll calculate the right food, the right amount, and the best monthly bundle — based on the feeding guide on the bag.
             </p>
-            <Link
-              href="/shop/planner"
-              className="inline-block rounded-2xl px-7 py-3 text-sm font-bold text-white transition hover:opacity-90"
-              style={{ backgroundColor: "#00b096" }}
-            >
-              Start the diet planner →
-            </Link>
+            <div>
+              <Link
+                href="/shop/planner"
+                className="inline-block rounded-2xl px-7 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                style={{ backgroundColor: "#00b096" }}
+              >
+                Start the diet planner →
+              </Link>
+            </div>
           </div>
-          {/* Decorative circle */}
-          <div
-            className="absolute -right-20 -top-20 h-72 w-72 rounded-full opacity-10"
-            style={{ backgroundColor: "#00b096" }}
-          />
+          {/* Product image side */}
+          <div className="relative hidden h-64 w-72 shrink-0 md:block">
+            <Image
+              src="/shop-panel.jpg"
+              alt="G.C. Classic dog food"
+              fill
+              className="object-cover object-center"
+              sizes="288px"
+            />
+            <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to right, #0a2e30 0%, transparent 40%)" }} />
+          </div>
         </div>
       </section>
 
@@ -214,7 +235,10 @@ export default function ShopLandingPage() {
       {/* Featured products */}
       <section className="mx-auto max-w-6xl px-4 pb-14 md:px-12">
         <div className="mb-5 flex items-end justify-between">
-          <h2 className="text-xl font-bold" style={{ color: "#0a2e30" }}>Shop dog food</h2>
+          <div>
+            <h2 className="text-xl font-bold" style={{ color: "#0a2e30" }}>Shop dog food</h2>
+            <p className="mt-1 text-sm text-gray-500">Filter by your dog&apos;s life stage or size</p>
+          </div>
           <Link href="/shop/c/dog-food" className="text-sm font-semibold transition" style={{ color: "#00b096" }}>
             All products →
           </Link>
