@@ -270,7 +270,7 @@ export default function ShopLandingPage() {
         ) : products.length === 0 ? (
           <div className="py-16 text-center text-sm text-gray-400">
             No products yet — check back soon or{" "}
-            <a href="https://wa.me/233XXXXXXXXX" className="underline" style={{ color: "#00b096" }}>
+            <a href="https://wa.me/233249845451" className="underline" style={{ color: "#00b096" }}>
               message us on WhatsApp
             </a>.
           </div>
@@ -327,7 +327,7 @@ export default function ShopLandingPage() {
           <p className="text-sm text-white/50">
             K9 professionals since 2014 · 500+ dogs cared for across Accra ·{" "}
             <a
-              href="https://wa.me/233XXXXXXXXX"
+              href="https://wa.me/233249845451"
               className="underline transition hover:text-white/80"
               style={{ color: "#00b096" }}
             >
