@@ -198,7 +198,7 @@ function CheckoutInner() {
               </label>
               {reminderOptIn && (
                 <div className="mt-3 flex gap-3">
-                  {["email", "whatsapp"].map(c => (
+                  {["email", "sms"].map(c => (
                     <button key={c} type="button" onClick={() => setChannel(c)}
                       className="rounded-xl border px-4 py-1.5 text-xs font-semibold capitalize transition"
                       style={channel === c

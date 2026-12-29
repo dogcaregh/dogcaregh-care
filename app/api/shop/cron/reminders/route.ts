@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { serviceDb } from "@/lib/require-admin";
 import { renderShopReminderEmail } from "@/lib/shop/orderEmail";
-import { sendWhatsAppReminder } from "@/lib/shop/whatsapp";
+import { sendSmsReminder } from "@/lib/shop/sms";
 
 export const dynamic = "force-dynamic";
 
@@ -86,9 +86,9 @@ export async function GET(req: NextRequest) {
         continue;
       }
     }
-    if (reminder.channel === "whatsapp") {
+    if (reminder.channel === "whatsapp" || reminder.channel === "sms") {
       try {
-        await sendWhatsAppReminder({
+        await sendSmsReminder({
           to:           reminder.contact,
           customerName: order.customer_name,
           orderRef:     order.order_ref,

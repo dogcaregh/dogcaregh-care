@@ -60,7 +60,7 @@ function SuccessInner() {
         <ul className="space-y-1.5 text-gray-500">
           <li>✓ Your order is being prepared</li>
           <li>✓ We deliver to you on the next Wednesday or Sunday</li>
-          <li>✓ You&apos;ll get a WhatsApp or email reminder when it&apos;s time to restock</li>
+          <li>✓ You&apos;ll get an SMS or email reminder when it&apos;s time to restock</li>
         </ul>
       </div>
 

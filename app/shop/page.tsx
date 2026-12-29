@@ -70,7 +70,7 @@ export default function ShopLandingPage() {
     { step: "1", title: "Build your dog's plan", desc: "Tell us your dog's breed, age and any allergies. We calculate the right food and quantity." },
     { step: "2", title: "Order by the cutoff", desc: "Order by Tuesday 12:00 for Wednesday, or Friday 17:00 for Sunday delivery." },
     { step: "3", title: "Delivered to your door", desc: "Premium dog food delivered across Accra, twice a week." },
-    { step: "4", title: "We remind you next month", desc: "Get a WhatsApp or email reminder when it's time to restock. Stop anytime." },
+    { step: "4", title: "We remind you next month", desc: "Get an SMS or email reminder when it's time to restock. Stop anytime." },
   ];
 
   return (
