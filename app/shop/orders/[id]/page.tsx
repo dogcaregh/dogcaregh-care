@@ -7,22 +7,27 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { formatPesewas } from "@/lib/shop/money";
 
-const STATUS_STYLES: Record<string, { label: string; color: string; bg: string }> = {
-  pending_payment:  { label: "Pending Payment", color: "#d97706", bg: "rgba(217,119,6,.12)"   },
-  paid:             { label: "Paid",            color: "#3b82f6", bg: "rgba(59,130,246,.12)"  },
-  packed:           { label: "Being Packed",    color: "#8b5cf6", bg: "rgba(139,92,246,.12)"  },
-  out_for_delivery: { label: "On Its Way",      color: "#f59e0b", bg: "rgba(245,158,11,.12)"  },
-  delivered:        { label: "Delivered",       color: "#10b981", bg: "rgba(16,185,129,.12)"  },
-  cancelled:        { label: "Cancelled",       color: "#ef4444", bg: "rgba(239,68,68,.12)"   },
-  refunded:         { label: "Refunded",        color: "#6b7280", bg: "rgba(107,114,128,.12)" },
+const STEPS = [
+  { key: "paid",             label: "Confirmed"   },
+  { key: "packed",           label: "Packed"      },
+  { key: "out_for_delivery", label: "On its way"  },
+  { key: "delivered",        label: "Delivered"   },
+] as const;
+
+const STEP_INDEX: Record<string, number> = {
+  pending_payment: -1,
+  paid:             0,
+  packed:           1,
+  out_for_delivery: 2,
+  delivered:        3,
 };
 
-const STATUS_MESSAGE: Record<string, string> = {
+const STEP_MESSAGE: Record<string, string> = {
   pending_payment:  "Waiting for payment confirmation.",
   paid:             "Payment confirmed — we're preparing your order.",
   packed:           "Your order is packed and ready for dispatch.",
-  out_for_delivery: "Your order is on its way to you!",
-  delivered:        "Delivered. Enjoy!",
+  out_for_delivery: "Your order is on its way!",
+  delivered:        "Delivered. Enjoy! 🐾",
   cancelled:        "This order was cancelled.",
   refunded:         "This order has been refunded.",
 };
@@ -49,6 +54,7 @@ interface Order {
   subtotal_pesewas: number;
   delivery_fee_pesewas: number;
   total_pesewas: number;
+  delivery_date: string | null;
   shop_order_items: OrderItem[];
 }
 
@@ -106,8 +112,12 @@ export default function OrderDetailPage() {
     );
   }
 
-  const ss = STATUS_STYLES[order.status] ?? { label: order.status, color: "#555", bg: "rgba(0,0,0,.06)" };
-  const statusMsg = STATUS_MESSAGE[order.status];
+  const isCancelled = order.status === "cancelled" || order.status === "refunded";
+  const currentStep = STEP_INDEX[order.status] ?? -1;
+  const statusMsg   = STEP_MESSAGE[order.status];
+  const fmtDelivery = order.delivery_date
+    ? new Date(order.delivery_date + "T12:00:00").toLocaleDateString("en-GH", { weekday: "long", day: "numeric", month: "long" })
+    : null;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 md:px-12">
@@ -116,21 +126,74 @@ export default function OrderDetailPage() {
         <Link href="/shop/orders" className="hover:underline">Orders</Link> › {order.order_ref}
       </p>
 
-      {/* Status banner */}
-      <div
-        className="mb-6 flex items-center gap-4 rounded-2xl px-5 py-4"
-        style={{ backgroundColor: ss.bg }}
-      >
-        <div className="flex-1">
-          <span
-            className="rounded-full px-3 py-1 text-xs font-bold"
-            style={{ color: ss.color, backgroundColor: ss.bg, border: `1px solid ${ss.color}30` }}
-          >
-            {ss.label}
+      {/* Progress stepper or cancelled notice */}
+      {isCancelled ? (
+        <div className="mb-6 rounded-2xl border border-red-100 bg-red-50 px-5 py-4">
+          <span className="rounded-full border border-red-200 bg-red-100 px-3 py-1 text-xs font-bold text-red-600">
+            {order.status === "refunded" ? "Refunded" : "Cancelled"}
           </span>
-          {statusMsg && <p className="mt-2 text-sm" style={{ color: ss.color }}>{statusMsg}</p>}
+          <p className="mt-2 text-sm text-red-500">{statusMsg}</p>
         </div>
-      </div>
+      ) : (
+        <div className="mb-6 rounded-2xl border border-gray-100 bg-white px-5 py-5">
+          {/* Step circles + lines */}
+          <div className="flex items-start">
+            {STEPS.map((step, i) => {
+              const done   = i < currentStep;
+              const active = i === currentStep;
+              const future = i > currentStep;
+              return (
+                <div key={step.key} className="flex flex-1 flex-col items-center">
+                  <div className="flex w-full items-center">
+                    {/* Left connector */}
+                    <div
+                      className="h-0.5 flex-1"
+                      style={{ backgroundColor: i === 0 ? "transparent" : (done || active ? "#00b096" : "#e5e7eb") }}
+                    />
+                    {/* Circle */}
+                    <div
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors"
+                      style={
+                        done   ? { backgroundColor: "#00b096", color: "white" } :
+                        active ? { backgroundColor: "#0a2e30", color: "white" } :
+                                 { backgroundColor: "#e5e7eb", color: "#9ca3af" }
+                      }
+                    >
+                      {done ? "✓" : i + 1}
+                    </div>
+                    {/* Right connector */}
+                    <div
+                      className="h-0.5 flex-1"
+                      style={{ backgroundColor: i === STEPS.length - 1 ? "transparent" : (done ? "#00b096" : "#e5e7eb") }}
+                    />
+                  </div>
+                  <span
+                    className="mt-2 text-center text-[11px] font-semibold leading-tight"
+                    style={{ color: future ? "#9ca3af" : "#0a2e30" }}
+                  >
+                    {step.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Status message + delivery date */}
+          {statusMsg && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <p className="text-sm text-gray-600">{statusMsg}</p>
+              {fmtDelivery && order.status === "out_for_delivery" && (
+                <p className="mt-1 text-sm font-semibold" style={{ color: "#00b096" }}>
+                  Expected delivery: {fmtDelivery}
+                </p>
+              )}
+              {fmtDelivery && order.status === "paid" && (
+                <p className="mt-1 text-sm text-gray-400">Scheduled for {fmtDelivery}.</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Order header */}
       <div className="mb-6">

@@ -243,6 +243,147 @@ export function renderShopOrderAdminEmail(opts: {
 </body></html>`;
 }
 
+export function renderStatusUpdateEmail(opts: {
+  customerName: string;
+  orderRef: string;
+  orderId: string;
+  newStatus: "packed" | "out_for_delivery" | "delivered";
+  deliveryDate: string | null;
+  totalPesewas: number;
+  userId: string | null;
+}): string {
+  const { customerName, orderRef, orderId, newStatus, deliveryDate, totalPesewas, userId } = opts;
+  const firstName = customerName.split(" ")[0];
+  const ctaUrl = userId
+    ? `${BRAND.site}/shop/orders/${orderId}`
+    : `${BRAND.site}/shop/orders`;
+
+  const fmtDate = deliveryDate
+    ? new Date(deliveryDate + "T12:00:00").toLocaleDateString("en-GH", { weekday: "long", day: "numeric", month: "long" })
+    : null;
+
+  const configs: Record<string, { badge: string; badgeColor: string; badgeBg: string; heading: string; body: string }> = {
+    packed: {
+      badge:       "Being Packed",
+      badgeColor:  "#8b5cf6",
+      badgeBg:     "rgba(139,92,246,.10)",
+      heading:     "Your order is being packed",
+      body:        `Hi ${firstName}, your order <strong style="color:${BRAND.pine};">${orderRef}</strong> is packed and will be out for delivery soon. We&rsquo;ll send you another update when it&rsquo;s on its way.`,
+    },
+    out_for_delivery: {
+      badge:       "On Its Way",
+      badgeColor:  "#f59e0b",
+      badgeBg:     "rgba(245,158,11,.10)",
+      heading:     "Your order is on its way!",
+      body:        `Hi ${firstName}, your order <strong style="color:${BRAND.pine};">${orderRef}</strong> is out for delivery.${fmtDate ? ` Expect it today &mdash; <strong style="color:${BRAND.pine};">${fmtDate}</strong>.` : " It should arrive today."}`,
+    },
+    delivered: {
+      badge:       "Delivered",
+      badgeColor:  "#10b981",
+      badgeBg:     "rgba(16,185,129,.10)",
+      heading:     "Your order has been delivered!",
+      body:        `Hi ${firstName}, your order <strong style="color:${BRAND.pine};">${orderRef}</strong> has been delivered. We hope your dog loves it! 🐾`,
+    },
+  };
+
+  const cfg = configs[newStatus];
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>${cfg.heading} — DogCareGH</title>
+  <style>
+    body { margin:0;padding:0;background-color:${BRAND.cream}; }
+    table { border-collapse:collapse; }
+    a { text-decoration:none; }
+    @media only screen and (max-width:620px) {
+      .card  { width:100% !important; border-radius:0 !important; }
+      .inner { padding-left:24px !important; padding-right:24px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:${BRAND.cream};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;">${cfg.heading} — ${orderRef}&nbsp;‌&nbsp;‌&nbsp;‌&nbsp;‌&nbsp;‌</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center" style="padding:28px 16px 40px;">
+
+      <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0"
+        style="width:600px;max-width:600px;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(10,46,48,.10);overflow:hidden;">
+
+        <tr>
+          <td align="center" style="background-color:${BRAND.pine};padding:24px 32px;">
+            <img src="${BRAND.logo}" width="180" alt="DogCareGH" style="display:block;width:180px;max-width:55%;height:auto;border:0;">
+          </td>
+        </tr>
+
+        <tr>
+          <td align="center" class="inner" style="padding:32px 40px 24px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <div style="display:inline-block;border-radius:50px;padding:7px 18px;margin-bottom:18px;background:${cfg.badgeBg};">
+              <span style="font-size:13px;font-weight:700;color:${cfg.badgeColor};">${cfg.badge}</span>
+            </div>
+            <h1 style="margin:0 0 12px;font-size:22px;font-weight:700;color:${BRAND.pine};">${cfg.heading}</h1>
+            <p style="margin:0;font-size:15px;line-height:1.65;color:${BRAND.body};max-width:460px;">${cfg.body}</p>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="inner" style="padding:0 40px 24px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <div style="border:1px solid #d4e8e5;border-radius:10px;overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding:12px 18px;border-bottom:1px solid #eef2f1;font-size:12px;color:${BRAND.muted};text-transform:uppercase;letter-spacing:.06em;">Order reference</td>
+                  <td style="padding:12px 18px;border-bottom:1px solid #eef2f1;font-size:14px;font-weight:700;color:${BRAND.pine};text-align:right;font-family:monospace;">${orderRef}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 18px;font-size:12px;color:${BRAND.muted};text-transform:uppercase;letter-spacing:.06em;">Total paid</td>
+                  <td style="padding:12px 18px;font-size:14px;font-weight:700;color:${BRAND.pine};text-align:right;">${pesewas(totalPesewas)}</td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td align="center" style="padding:0 40px 32px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+              <td align="center" bgcolor="${BRAND.teal}" style="border-radius:10px;">
+                <a href="${ctaUrl}" style="display:inline-block;padding:14px 36px;font-size:15px;font-weight:700;color:#fff;text-decoration:none;">Track your order &rarr;</a>
+              </td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="inner" style="padding:0 40px 32px;border-top:1px solid #f0f4f3;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:${BRAND.muted};">
+              Questions? Reply to this email or
+              <a href="https://wa.me/233${BRAND.wa}" style="color:${BRAND.teal};font-weight:600;">WhatsApp us on ${BRAND.wa}</a>.
+            </p>
+          </td>
+        </tr>
+
+      </table>
+
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;">
+        <tr><td align="center" style="padding:20px 16px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+          <p style="margin:0 0 6px;font-size:13px;color:${BRAND.muted};">
+            <a href="${BRAND.site}" style="color:${BRAND.teal};font-weight:600;">dogcaregh.com</a>
+            &nbsp;&middot;&nbsp; Accra, Ghana
+          </p>
+          <p style="margin:0;font-size:12px;color:#b3bcba;">&copy; 2026 DogCareGH Limited.</p>
+        </td></tr>
+      </table>
+
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function renderShopReminderEmail(opts: {
   customerName: string;
   orderRef: string;
