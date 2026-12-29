@@ -22,6 +22,10 @@ export async function GET(req: NextRequest) {
   const db    = serviceDb();
   const today = new Date().toISOString().slice(0, 10);
 
+  const { count: totalCount } = await db
+    .from("shop_reorder_reminders")
+    .select("*", { count: "exact", head: true });
+
   const { data: reminders, error: remindersError } = await db
     .from("shop_reorder_reminders")
     .select("id, order_id, contact, channel")
@@ -30,11 +34,11 @@ export async function GET(req: NextRequest) {
     .limit(50);
 
   if (remindersError) {
-    return NextResponse.json({ ok: false, error: remindersError.message, today }, { status: 500 });
+    return NextResponse.json({ ok: false, error: remindersError.message, today, totalCount }, { status: 500 });
   }
 
   if (!reminders || reminders.length === 0) {
-    return NextResponse.json({ ok: true, sent: 0, skipped: 0, today });
+    return NextResponse.json({ ok: true, sent: 0, skipped: 0, today, totalCount });
   }
 
   const orderIds = Array.from(new Set(reminders.map(r => r.order_id)));
