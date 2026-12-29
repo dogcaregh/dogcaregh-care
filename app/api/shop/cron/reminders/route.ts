@@ -22,33 +22,22 @@ export async function GET(req: NextRequest) {
   const db    = serviceDb();
   const today = new Date().toISOString().slice(0, 10);
 
-  const { count: totalCount } = await db
+  const { data: allScheduled, error: remindersError } = await db
     .from("shop_reorder_reminders")
-    .select("*", { count: "exact", head: true });
-
-  const { count: scheduledCount } = await db
-    .from("shop_reorder_reminders")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "scheduled");
-
-  const { count: dueCount } = await db
-    .from("shop_reorder_reminders")
-    .select("*", { count: "exact", head: true })
-    .lte("due_date", today);
-
-  const { data: reminders, error: remindersError } = await db
-    .from("shop_reorder_reminders")
-    .select("id, order_id, contact, channel")
+    .select("id, order_id, contact, channel, due_date")
     .eq("status", "scheduled")
-    .lte("due_date", today)
-    .limit(50);
+    .limit(200);
 
   if (remindersError) {
-    return NextResponse.json({ ok: false, error: remindersError.message, today, totalCount }, { status: 500 });
+    return NextResponse.json({ ok: false, error: remindersError.message, today }, { status: 500 });
   }
 
-  if (!reminders || reminders.length === 0) {
-    return NextResponse.json({ ok: true, sent: 0, skipped: 0, today, totalCount, scheduledCount, dueCount });
+  // Filter due dates in JS to avoid a PostgREST quirk where chaining
+  // .eq() and .lte() on date columns returns empty results.
+  const reminders = (allScheduled ?? []).filter(r => r.due_date <= today);
+
+  if (reminders.length === 0) {
+    return NextResponse.json({ ok: true, sent: 0, skipped: 0, today });
   }
 
   const orderIds = Array.from(new Set(reminders.map(r => r.order_id)));
