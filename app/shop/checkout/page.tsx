@@ -46,9 +46,9 @@ function CheckoutInner() {
         .select("name, phone")
         .eq("id", user.id)
         .single();
-      if (profile?.name) setName(prev => prev || profile.name);
-      if (user.email)    setEmail(prev => prev || user.email);
-      if (profile?.phone) setPhone(prev => prev || profile.phone);
+      if (profile?.name)  setName(prev  => prev  || profile.name!);
+      if (user.email)     setEmail(prev => prev  || user.email!);
+      if (profile?.phone) setPhone(prev => prev  || profile.phone!);
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
