@@ -56,6 +56,7 @@ export async function GET(req: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   let sent     = 0;
   let skipped  = 0;
+  const errors: { id: string; error: string }[] = [];
 
   for (const reminder of reminders) {
     const order = orderMap.get(reminder.order_id);
@@ -82,7 +83,8 @@ export async function GET(req: NextRequest) {
           subject: `Time to restock ${order.customer_name.split(" ")[0]}'s food 🐾`,
           html,
         });
-      } catch {
+      } catch (e) {
+        errors.push({ id: reminder.id, error: String(e) });
         continue;
       }
     }
@@ -94,7 +96,8 @@ export async function GET(req: NextRequest) {
           orderRef:     order.order_ref,
           shopUrl:      `${SITE_URL}/shop`,
         });
-      } catch {
+      } catch (e) {
+        errors.push({ id: reminder.id, error: String(e) });
         continue;
       }
     }
@@ -106,5 +109,5 @@ export async function GET(req: NextRequest) {
     sent++;
   }
 
-  return NextResponse.json({ ok: true, sent, skipped });
+  return NextResponse.json({ ok: true, sent, skipped, ...(errors.length ? { errors } : {}) });
 }
