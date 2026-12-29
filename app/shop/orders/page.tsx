@@ -246,7 +246,11 @@ export default function ShopOrdersPage() {
 
       <div className="space-y-3">
         {orders.map(o => (
-          <div key={o.id} className="rounded-2xl border border-gray-100 bg-white p-5">
+          <Link
+            key={o.id}
+            href={`/shop/orders/${o.id}`}
+            className="block rounded-2xl border border-gray-100 bg-white p-5 transition hover:border-gray-300 hover:shadow-sm"
+          >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <span className="font-mono text-sm font-bold" style={{ color: "#0a2e30" }}>
@@ -265,7 +269,7 @@ export default function ShopOrdersPage() {
                 <StatusBadge status={o.status} />
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
