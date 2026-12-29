@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { serviceDb } from "@/lib/require-admin";
 import { renderShopReminderEmail } from "@/lib/shop/orderEmail";
+import { sendWhatsAppReminder } from "@/lib/shop/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,18 @@ export async function GET(req: NextRequest) {
         continue;
       }
     }
-    // WhatsApp channel: external system handles the send; we just mark as sent.
+    if (reminder.channel === "whatsapp") {
+      try {
+        await sendWhatsAppReminder({
+          to:           reminder.contact,
+          customerName: order.customer_name,
+          orderRef:     order.order_ref,
+          shopUrl:      `${SITE_URL}/shop`,
+        });
+      } catch {
+        continue;
+      }
+    }
 
     await db
       .from("shop_reorder_reminders")
