@@ -9,6 +9,14 @@ const iStyle: React.CSSProperties = {
   color: "white",
 };
 
+export type FeedingGuideRow = {
+  life_stage: string;
+  weight_min_kg: number;
+  weight_max_kg: number;
+  grams_per_day_min: number;
+  grams_per_day_max: number;
+};
+
 export type FoodProfileDraft = {
   food_form?: ShopFoodForm;
   kcal_per_kg?: number;
@@ -16,6 +24,7 @@ export type FoodProfileDraft = {
   fat_pct?: number;
   fibre_pct?: number;
   moisture_pct?: number;
+  feeding_guide?: FeedingGuideRow[];
 };
 
 const FOOD_FORMS: ShopFoodForm[] = ["dry", "wet", "raw", "freeze_dried", "dehydrated", "topping"];
@@ -180,6 +189,79 @@ export function FoodBlock({
             );
           })}
         </div>
+      </div>
+
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-white/50">
+            Feeding guide (from bag)
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const rows = profile.feeding_guide ?? [];
+              onProfileChange({
+                ...profile,
+                feeding_guide: [...rows, { life_stage: "adult", weight_min_kg: 0, weight_max_kg: 0, grams_per_day_min: 0, grams_per_day_max: 0 }],
+              });
+            }}
+            className="rounded-lg px-3 py-1 text-xs font-semibold transition"
+            style={{ backgroundColor: "rgba(0,176,150,.18)", color: "#00b096" }}
+          >
+            + Add row
+          </button>
+        </div>
+        {(profile.feeding_guide ?? []).length === 0 ? (
+          <p className="text-xs text-white/30">No rows yet — add rows from the feeding guide on the bag.</p>
+        ) : (
+          <div className="space-y-2">
+            <div className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_32px] gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/30">
+              <span>Life stage</span><span>Min kg</span><span>Max kg</span><span>Min g/day</span><span>Max g/day</span><span />
+            </div>
+            {(profile.feeding_guide ?? []).map((row, i) => {
+              function updateRow(patch: Partial<FeedingGuideRow>) {
+                const rows = [...(profile.feeding_guide ?? [])];
+                rows[i] = { ...rows[i], ...patch };
+                onProfileChange({ ...profile, feeding_guide: rows });
+              }
+              function deleteRow() {
+                const rows = (profile.feeding_guide ?? []).filter((_, j) => j !== i);
+                onProfileChange({ ...profile, feeding_guide: rows });
+              }
+              return (
+                <div key={i} className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_32px] gap-1.5 items-center">
+                  <select
+                    value={row.life_stage}
+                    onChange={e => updateRow({ life_stage: e.target.value })}
+                    className="rounded-lg px-2 py-1.5 text-xs outline-none"
+                    style={iStyle}
+                  >
+                    {LIFE_STAGES.map(s => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+                  </select>
+                  {(["weight_min_kg", "weight_max_kg", "grams_per_day_min", "grams_per_day_max"] as const).map(key => (
+                    <input
+                      key={key}
+                      type="number"
+                      min={0}
+                      value={row[key] || ""}
+                      onChange={e => updateRow({ [key]: Number(e.target.value) })}
+                      className="w-full rounded-lg px-2 py-1.5 text-xs outline-none"
+                      style={iStyle}
+                      placeholder="0"
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    onClick={deleteRow}
+                    className="text-white/30 transition hover:text-red-400 text-sm font-bold"
+                  >
+                    ×
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

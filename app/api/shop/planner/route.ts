@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     svcDb.from("shop_delivery_settings").select("activity_factors, wet_mix_ratio").limit(1).maybeSingle(),
     anonDb.from("shop_products").select(`
       id, slug, name, allergen_tags, life_stages, size_classes,
-      shop_food_profiles!inner(food_form, kcal_per_kg, feeding_guide),
+      shop_food_profiles(food_form, kcal_per_kg, feeding_guide),
       shop_product_variants(id, label, price_pesewas, availability, net_qty_g)
     `).eq("status", "active").eq("product_type", "food"),
     allergenSlugs.length > 0

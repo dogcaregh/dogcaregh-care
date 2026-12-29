@@ -175,13 +175,21 @@ export function runPlanner(input: PlannerInput): PlannerResult {
   const dailyKcal = rer * activityFactor;
   const feedsPerDay = getFeedsPerDay(ageMonths, feedsPerDayRules);
 
-  // Filter products matching allergen exclusion, life stage, size class
-  const eligible = products.filter(p => {
+  function passesAllergenAndStage(p: PlannerFoodProduct) {
     if (allergenSlugs.some(a => p.allergen_tags.includes(a))) return false;
     if (p.life_stages.length > 0 && !p.life_stages.includes(lifeStage) && !p.life_stages.includes("all_life_stages")) return false;
+    return true;
+  }
+
+  // Strict filter: allergens + life stage + size class
+  let eligible = products.filter(p => {
+    if (!passesAllergenAndStage(p)) return false;
     if (p.size_classes.length > 0 && !p.size_classes.includes(breed.size_class)) return false;
     return true;
   });
+
+  // Fallback: if nothing matched on size class, ignore it (allergen + life stage still apply)
+  if (eligible.length === 0) eligible = products.filter(passesAllergenAndStage);
 
   const dryProducts = eligible.filter(p => p.food_form === "dry");
   const wetProducts  = eligible.filter(p => p.food_form === "wet");
