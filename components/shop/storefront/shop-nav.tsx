@@ -2,10 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/shop/cart-context";
+import { createClient } from "@/lib/supabase";
 
 export function ShopNav() {
   const { count } = useCart();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data: { user } }) => setIsLoggedIn(!!user));
+  }, []);
 
   return (
     <nav
@@ -33,6 +40,15 @@ export function ShopNav() {
           >
             ← Back to DogCareGH
           </Link>
+
+          {isLoggedIn && (
+            <Link href="/shop/orders" className="text-white/60 transition hover:text-white" title="My orders">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </Link>
+          )}
 
           <Link href="/shop/cart" className="relative flex items-center gap-2">
             <svg
