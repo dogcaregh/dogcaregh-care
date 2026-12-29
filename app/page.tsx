@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { ACCRA_AREAS } from "@/lib/geocode";
@@ -94,7 +95,7 @@ export default function HomePage() {
             {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
               <Link
                 href="/shop"
-                className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10 md:block"
+                className="rounded-full border border-white/30 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
               >
                 Shop
               </Link>
@@ -190,13 +191,30 @@ export default function HomePage() {
             >
               Find Care
             </a>
+            {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" ? (
+              <Link
+                href="/shop"
+                className="rounded-full border border-white/40 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Shop Dog Food →
+              </Link>
+            ) : (
+              <a
+                href="#become-provider"
+                className="rounded-full border border-white/40 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Become a Provider
+              </a>
+            )}
+          </div>
+          {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
             <a
               href="#become-provider"
-              className="rounded-full border border-white/40 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="mt-4 text-xs font-medium text-white/40 transition hover:text-white/70"
             >
-              Become a Provider
+              Are you a care provider? Join here →
             </a>
-          </div>
+          )}
 
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-white/40">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -205,6 +223,69 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Two paths split ── */}
+      {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
+        <section className="grid grid-cols-1 md:grid-cols-2">
+          {/* Care side */}
+          <div className="relative flex min-h-[300px] flex-col justify-end overflow-hidden px-8 py-12 md:px-12 md:py-16">
+            <Image
+              src="/services/dog-sitting.jpg"
+              alt=""
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              aria-hidden="true"
+            />
+            <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,46,48,0.92) 0%, rgba(10,46,48,0.55) 60%, rgba(10,46,48,0.2) 100%)" }} />
+            <div className="relative z-10">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "#00b096" }}>Dog Care</p>
+              <h2 className="mb-3 text-2xl font-extrabold text-white md:text-3xl">Need someone to look after your dog?</h2>
+              <p className="mb-6 max-w-sm text-sm text-white/65">Find vetted dog sitters, walkers, groomers, and daycare providers near you in Accra.</p>
+              <a
+                href="#services"
+                className="inline-block rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                style={{ backgroundColor: "#00b096" }}
+              >
+                Find a care provider →
+              </a>
+            </div>
+          </div>
+
+          {/* Shop side */}
+          <div className="relative flex min-h-[300px] flex-col justify-end overflow-hidden px-8 py-12 md:px-12 md:py-16">
+            <Image
+              src="/shop-panel.jpg"
+              alt=""
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              aria-hidden="true"
+            />
+            <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top, rgba(6,30,32,0.95) 0%, rgba(6,30,32,0.6) 55%, rgba(6,30,32,0.15) 100%)" }} />
+            <div className="relative z-10">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "#00b096" }}>Dog Food Shop</p>
+              <h2 className="mb-3 text-2xl font-extrabold text-white md:text-3xl">Premium dog food, delivered to your door</h2>
+              <p className="mb-6 max-w-sm text-sm text-white/65">G.C. Classic and more — delivered twice weekly across Greater Accra. Use our free diet planner to find the right food.</p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/shop"
+                  className="inline-block rounded-full px-7 py-3 text-sm font-semibold transition hover:opacity-90"
+                  style={{ backgroundColor: "#00b096", color: "#061e20" }}
+                >
+                  Shop dog food →
+                </Link>
+                <Link
+                  href="/shop/planner"
+                  className="inline-block rounded-full border border-white/30 px-7 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  Diet planner
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── Services ── */}
       <section id="services" className="bg-white px-6 py-20 md:px-12">
@@ -224,12 +305,22 @@ export default function HomePage() {
               <button
                 key={svc.name}
                 onClick={() => handleServiceClick(svc.id)}
-                className="group flex cursor-pointer flex-col items-center rounded-2xl border border-gray-100 p-6 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-100 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
                 style={{ borderTopColor: "#00b096", borderTopWidth: 3 }}
               >
-                <span className="mb-4 text-4xl">{svc.emoji}</span>
-                <h3 className="mb-2 text-base font-bold" style={{ color: "#0a2e30" }}>{svc.name}</h3>
-                <p className="text-sm leading-relaxed text-gray-500">{svc.description}</p>
+                <div className="relative h-40 w-full shrink-0">
+                  <Image
+                    src={svc.image}
+                    alt={svc.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 50vw, 20vw"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="mb-2 text-base font-bold" style={{ color: "#0a2e30" }}>{svc.name}</h3>
+                  <p className="text-sm leading-relaxed text-gray-500">{svc.description}</p>
+                </div>
               </button>
             ))}
           </div>
@@ -243,47 +334,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Shop CTA ── */}
-      {process.env.NEXT_PUBLIC_SHOP_ENABLED === "true" && (
-        <section className="px-6 py-16 md:px-12" style={{ backgroundColor: "rgba(0,176,150,.07)" }}>
-          <div className="mx-auto flex max-w-5xl flex-col items-center gap-8 text-center md:flex-row md:gap-12 md:text-left">
-            <div className="flex-1">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: "#00b096" }}>
-                DogCareGH Shop
-              </p>
-              <h2 className="mb-3 text-2xl font-extrabold md:text-3xl" style={{ color: "#0a2e30" }}>
-                Premium dog food, delivered to your door
-              </h2>
-              <p className="mb-6 max-w-md text-gray-500">
-                Vet-approved food, treats, and accessories — delivered twice weekly across Greater Accra.
-                Not sure what your dog needs? Try our free diet planner.
-              </p>
-              <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-                <Link
-                  href="/shop"
-                  className="rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-                  style={{ backgroundColor: "#00b096" }}
-                >
-                  Shop now
-                </Link>
-                <Link
-                  href="/shop/planner"
-                  className="rounded-full border px-7 py-3 text-sm font-semibold transition hover:bg-white"
-                  style={{ borderColor: "rgba(0,176,150,.4)", color: "#0a2e30" }}
-                >
-                  Diet planner
-                </Link>
-              </div>
-            </div>
-            <div
-              className="flex shrink-0 items-center justify-center rounded-3xl"
-              style={{ backgroundColor: "rgba(0,176,150,.12)", width: 160, height: 160 }}
-            >
-              <span className="text-7xl" role="img" aria-label="paw print">🐾</span>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ── Become a provider ── */}
+      <section id="become-provider" className="px-6 py-16 md:px-12" style={{ backgroundColor: "rgba(0,176,150,.07)" }}>
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: "#00b096" }}>For care providers</p>
+          <h2 className="mb-3 text-2xl font-extrabold md:text-3xl" style={{ color: "#0a2e30" }}>Love dogs? Turn that into income.</h2>
+          <p className="mx-auto mb-8 max-w-lg text-gray-500">
+            Join Ghana&apos;s fastest-growing pet care network. Set your own rates, choose your services, and get booked by dog owners near you.
+          </p>
+          <Link
+            href="/register?role=provider"
+            className="inline-block rounded-full px-8 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
+            style={{ backgroundColor: "#0a2e30" }}
+          >
+            Become a provider →
+          </Link>
+        </div>
+      </section>
 
       {/* ── How It Works (compact) ── */}
       <section className="px-6 py-16 md:px-12" style={{ backgroundColor: "#f8fafb" }}>
