@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { serviceDb } from "@/lib/require-admin";
 import { paystackVerify } from "@/lib/shop/paystack";
-import { renderDogCareEmail } from "@/lib/dogCareEmail";
-import { formatPesewas } from "@/lib/shop/money";
+import { renderShopOrderEmail, renderShopOrderAdminEmail } from "@/lib/shop/orderEmail";
 import { getNextDeliverySlot, DEFAULT_CUTOFFS, formatDeliveryDate } from "@/lib/shop/delivery";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +34,7 @@ export async function GET(req: NextRequest) {
   // Look up order by Paystack reference
   const { data: order } = await db
     .from("shop_orders")
-    .select("id, order_ref, customer_name, email, phone, address, neighbourhood, subtotal_pesewas, delivery_fee_pesewas, total_pesewas, status, reminder_opt_in, reminder_channel, zone_id")
+    .select("id, order_ref, user_id, customer_name, email, phone, address, neighbourhood, subtotal_pesewas, delivery_fee_pesewas, total_pesewas, status, reminder_opt_in, reminder_channel, zone_id")
     .eq("paystack_reference", reference)
     .maybeSingle();
 
@@ -104,42 +103,66 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // ── Confirmation email ────────────────────────────────────────
+  // ── Confirmation email + admin notification ───────────────────
   try {
     const { data: items } = await db
       .from("shop_order_items")
       .select("name_snapshot, label_snapshot, quantity, unit_price_pesewas, line_total_pesewas")
       .eq("order_id", order.id);
 
-    const rows = [
-      { label: "Order ref",    value: order.order_ref },
-      { label: "Delivery to",  value: `${order.address}, ${order.neighbourhood}` },
-      { label: "Delivery day", value: deliveryDay },
-      ...(items ?? []).map(i => ({
-        label: `${i.name_snapshot} · ${i.label_snapshot} ×${i.quantity}`,
-        value: formatPesewas(i.line_total_pesewas),
-      })),
-      { label: "Delivery fee", value: formatPesewas(order.delivery_fee_pesewas) },
-    ];
+    const orderItems = items ?? [];
+    const isGuest = !order.user_id;
 
-    const html = renderDogCareEmail({
-      preheader:  `Order ${order.order_ref} confirmed — we'll deliver on ${deliveryDay}.`,
-      heading:    "Your order is confirmed 🐾",
-      intro:      `Hi ${order.customer_name}, your payment has been received and your order is confirmed. We'll deliver to you on ${deliveryDay}.`,
-      rows,
-      total:      formatPesewas(order.total_pesewas),
-      buttonText: "View order details",
-      buttonUrl:  `${SITE_URL}/shop/checkout/success?ref=${encodeURIComponent(order.order_ref)}&name=${encodeURIComponent(order.customer_name)}&total=${order.total_pesewas}`,
-      footerNote: "Questions? Reply to this email or message us on WhatsApp. The DogCareGH Shop team.",
+    // For logged-in users, link to the order detail page; guests get the lookup page
+    const ctaUrl = !isGuest
+      ? `${SITE_URL}/shop/orders/${order.id}`
+      : `${SITE_URL}/shop/orders`;
+    const ctaText = !isGuest ? "View your order" : "Look up your order";
+
+    const customerHtml = renderShopOrderEmail({
+      customerName:        order.customer_name,
+      orderRef:            order.order_ref,
+      deliveryDay,
+      address:             order.address,
+      neighbourhood:       order.neighbourhood,
+      items:               orderItems,
+      subtotalPesewas:     order.subtotal_pesewas,
+      deliveryFeePesewas:  order.delivery_fee_pesewas,
+      totalPesewas:        order.total_pesewas,
+      ctaText,
+      ctaUrl,
+      isGuest,
+    });
+
+    const adminHtml = renderShopOrderAdminEmail({
+      orderRef:      order.order_ref,
+      customerName:  order.customer_name,
+      phone:         order.phone,
+      email:         order.email,
+      address:       order.address,
+      neighbourhood: order.neighbourhood,
+      deliveryDay,
+      items:         orderItems,
+      totalPesewas:  order.total_pesewas,
     });
 
     const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from:    FROM,
-      to:      order.email,
-      subject: `Your DogCareGH order ${order.order_ref} is confirmed`,
-      html,
-    });
+    const adminTo = process.env.SHOP_ORDERS_EMAIL ?? "hello@dogcaregh.com";
+
+    await Promise.all([
+      resend.emails.send({
+        from:    FROM,
+        to:      order.email,
+        subject: `Your DogCareGH order ${order.order_ref} is confirmed`,
+        html:    customerHtml,
+      }),
+      resend.emails.send({
+        from:    FROM,
+        to:      adminTo,
+        subject: `New order: ${order.order_ref} — ${order.customer_name}`,
+        html:    adminHtml,
+      }),
+    ]);
   } catch {}
 
   return NextResponse.redirect(
