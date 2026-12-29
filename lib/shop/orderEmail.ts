@@ -242,3 +242,133 @@ export function renderShopOrderAdminEmail(opts: {
   </table>
 </body></html>`;
 }
+
+export function renderShopReminderEmail(opts: {
+  customerName: string;
+  orderRef: string;
+  items: OrderItem[];
+  totalPesewas: number;
+  shopUrl: string;
+}): string {
+  const { customerName, orderRef, items, totalPesewas, shopUrl } = opts;
+  const firstName = customerName.split(" ")[0];
+
+  const itemRows = items.map(i => `
+              <tr>
+                <td style="padding:9px 0;border-bottom:1px solid #eef2f1;vertical-align:top;">
+                  <p style="margin:0 0 2px;font-size:14px;font-weight:600;color:${BRAND.pine};">${i.name_snapshot}</p>
+                  ${i.label_snapshot ? `<p style="margin:0;font-size:12px;color:${BRAND.muted};">${i.label_snapshot} &nbsp;·&nbsp; ×${i.quantity}</p>` : `<p style="margin:0;font-size:12px;color:${BRAND.muted};">×${i.quantity}</p>`}
+                </td>
+                <td style="padding:9px 0 9px 16px;border-bottom:1px solid #eef2f1;vertical-align:top;text-align:right;white-space:nowrap;">
+                  <span style="font-size:14px;font-weight:600;color:${BRAND.pine};">${pesewas(i.line_total_pesewas)}</span>
+                </td>
+              </tr>`).join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Time to reorder — DogCareGH</title>
+  <style>
+    body { margin:0;padding:0;background-color:${BRAND.cream}; }
+    table { border-collapse:collapse; }
+    a { text-decoration:none; }
+    @media only screen and (max-width:620px) {
+      .card  { width:100% !important; border-radius:0 !important; }
+      .inner { padding-left:24px !important; padding-right:24px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:${BRAND.cream};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;">Hey ${firstName}, your dog's food is probably running low — time to restock!&nbsp;‌&nbsp;‌&nbsp;‌&nbsp;‌</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center" style="padding:28px 16px 40px;">
+
+      <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0"
+        style="width:600px;max-width:600px;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(10,46,48,.10);overflow:hidden;">
+
+        <!-- HEADER -->
+        <tr>
+          <td align="center" style="background-color:${BRAND.pine};padding:24px 32px;">
+            <img src="${BRAND.logo}" width="180" alt="DogCareGH" style="display:block;width:180px;max-width:55%;height:auto;border:0;">
+          </td>
+        </tr>
+
+        <!-- INTRO -->
+        <tr>
+          <td class="inner" align="center" style="padding:32px 40px 20px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <div style="font-size:40px;margin-bottom:12px;">🐾</div>
+            <h1 style="margin:0 0 10px;font-size:22px;font-weight:700;color:${BRAND.pine};">Time to restock, ${firstName}!</h1>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.body};max-width:460px;">
+              It&rsquo;s been about a month since your last order. Your dog&rsquo;s food supply is probably running low &mdash;
+              reorder now so they don&rsquo;t miss a meal.
+            </p>
+          </td>
+        </tr>
+
+        <!-- LAST ORDER -->
+        <tr>
+          <td class="inner" style="padding:0 40px 8px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <p style="margin:0 0 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${BRAND.muted};">
+              Your last order &nbsp;&middot;&nbsp; <span style="font-family:monospace;font-weight:700;color:${BRAND.pine};">${orderRef}</span>
+            </p>
+            <div style="background:#f8fffe;border:1px solid #d4e8e5;border-radius:12px;padding:16px 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                ${itemRows}
+                <tr>
+                  <td style="padding:10px 0 2px;border-top:1px solid #d4e8e5;font-size:14px;font-weight:700;color:${BRAND.pine};">Total</td>
+                  <td style="padding:10px 0 2px;border-top:1px solid #d4e8e5;text-align:right;font-size:14px;font-weight:700;color:${BRAND.pine};">${pesewas(totalPesewas)}</td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+
+        <!-- CTA -->
+        <tr>
+          <td align="center" style="padding:28px 40px 20px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+              <td align="center" bgcolor="${BRAND.teal}" style="border-radius:10px;">
+                <a href="${shopUrl}" style="display:inline-block;padding:14px 40px;font-size:15px;font-weight:700;color:#fff;text-decoration:none;">Reorder now &rarr;</a>
+              </td>
+            </tr></table>
+            <p style="margin:12px 0 0;font-size:13px;color:${BRAND.muted};">
+              We deliver across Accra every Wednesday &amp; Sunday.
+            </p>
+          </td>
+        </tr>
+
+        <!-- FOOTER NOTE -->
+        <tr>
+          <td class="inner" style="padding:0 40px 32px;font-family:'Trebuchet MS',Verdana,sans-serif;border-top:1px solid #f0f4f3;">
+            <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted};">
+              You opted in to restock reminders when you placed order ${orderRef}.
+              To stop receiving these, reply to this email with &ldquo;unsubscribe&rdquo; or
+              <a href="https://wa.me/233${BRAND.wa}" style="color:${BRAND.teal};">message us on WhatsApp</a>.
+            </p>
+          </td>
+        </tr>
+
+      </table>
+
+      <!-- OUTER FOOTER -->
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;">
+        <tr><td align="center" style="padding:20px 16px;font-family:'Trebuchet MS',Verdana,sans-serif;">
+          <p style="margin:0 0 6px;font-size:13px;color:${BRAND.muted};">
+            <a href="${BRAND.site}" style="color:${BRAND.teal};font-weight:600;">dogcaregh.com</a>
+            &nbsp;&middot;&nbsp; Accra, Ghana
+          </p>
+          <p style="margin:0;font-size:12px;color:#b3bcba;line-height:1.6;">
+            &copy; 2026 DogCareGH Limited. All rights reserved.
+          </p>
+        </td></tr>
+      </table>
+
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}

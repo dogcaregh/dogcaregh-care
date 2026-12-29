@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { serviceDb } from "@/lib/require-admin";
-import { renderDogCareEmail } from "@/lib/dogCareEmail";
-import { formatPesewas } from "@/lib/shop/money";
+import { renderShopReminderEmail } from "@/lib/shop/orderEmail";
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +33,28 @@ export async function GET(req: NextRequest) {
   }
 
   const orderIds = Array.from(new Set(reminders.map(r => r.order_id)));
-  const { data: orders } = await db
-    .from("shop_orders")
-    .select("id, order_ref, customer_name, email, total_pesewas")
-    .in("id", orderIds);
+
+  const [{ data: orders }, { data: allItems }] = await Promise.all([
+    db
+      .from("shop_orders")
+      .select("id, order_ref, customer_name, email, total_pesewas")
+      .in("id", orderIds),
+    db
+      .from("shop_order_items")
+      .select("order_id, name_snapshot, label_snapshot, quantity, unit_price_pesewas, line_total_pesewas")
+      .in("order_id", orderIds),
+  ]);
 
   const orderMap = new Map((orders ?? []).map(o => [o.id, o]));
-  const resend   = new Resend(process.env.RESEND_API_KEY);
-  let sent       = 0;
-  let skipped    = 0;
+  const itemsMap = new Map<string, typeof allItems>([]);
+  for (const item of allItems ?? []) {
+    if (!itemsMap.has(item.order_id)) itemsMap.set(item.order_id, []);
+    itemsMap.get(item.order_id)!.push(item);
+  }
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  let sent     = 0;
+  let skipped  = 0;
 
   for (const reminder of reminders) {
     const order = orderMap.get(reminder.order_id);
@@ -54,32 +66,26 @@ export async function GET(req: NextRequest) {
 
     if (reminder.channel === "email") {
       try {
-        const firstName = order.customer_name.split(" ")[0];
-        const html = renderDogCareEmail({
-          preheader:  `Time to restock, ${firstName} &#8212; your dog's food is probably running low.`,
-          heading:    "Time to reorder?",
-          intro:      `Hi ${order.customer_name}, it's been a while since your last order (${order.order_ref}). Your dog's supply is probably running low &#8212; why not restock before they run out?`,
-          rows: [
-            { label: "Last order",  value: order.order_ref },
-            { label: "Order total", value: formatPesewas(order.total_pesewas) },
-          ],
-          total:      formatPesewas(order.total_pesewas),
-          buttonText: "Reorder now",
-          buttonUrl:  `${SITE_URL}/shop`,
-          footerNote: "You opted in to restock reminders when you placed your order. Reply to unsubscribe. The DogCareGH Shop team.",
+        const items = itemsMap.get(reminder.order_id) ?? [];
+        const html  = renderShopReminderEmail({
+          customerName: order.customer_name,
+          orderRef:     order.order_ref,
+          items,
+          totalPesewas: order.total_pesewas,
+          shopUrl:      `${SITE_URL}/shop`,
         });
 
         await resend.emails.send({
           from:    "DogCareGH <noreply@dogcaregh.com>",
           to:      order.email,
-          subject: `Time to restock your dog's food! 🐾`,
+          subject: `Time to restock ${order.customer_name.split(" ")[0]}'s food 🐾`,
           html,
         });
       } catch {
         continue;
       }
     }
-    // WhatsApp channel: external system handles the send; we just mark as sent here.
+    // WhatsApp channel: external system handles the send; we just mark as sent.
 
     await db
       .from("shop_reorder_reminders")
