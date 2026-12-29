@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/shop/cart-context";
 import { formatPesewas } from "@/lib/shop/money";
+import { createClient } from "@/lib/supabase";
 
 const DELIVERY_FEE = 5000; // GHS 50 — confirmed by zone lookup server-side
 
@@ -27,12 +28,29 @@ function CheckoutInner() {
   const [terms,         setTerms]         = useState(false);
   const [submitting,    setSubmitting]    = useState(false);
   const [error,         setError]         = useState(searchParams.get("error") ? "Payment was not completed. Please try again." : "");
+  const [isGuest,       setIsGuest]       = useState<boolean | null>(null);
 
   useEffect(() => {
     fetch("/api/shop/zones")
       .then(r => r.json())
       .then((data: Zone[]) => setZones(data ?? []));
   }, []);
+
+  useEffect(() => {
+    const sb = createClient();
+    sb.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) { setIsGuest(true); return; }
+      setIsGuest(false);
+      const { data: profile } = await sb
+        .from("users")
+        .select("name, phone")
+        .eq("id", user.id)
+        .single();
+      if (profile?.name) setName(prev => prev || profile.name);
+      if (user.email)    setEmail(prev => prev || user.email);
+      if (profile?.phone) setPhone(prev => prev || profile.phone);
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const subtotal   = items.reduce((acc, i) => acc + i.unitPricePesewas * i.quantity, 0);
   const total      = subtotal + DELIVERY_FEE;
@@ -102,6 +120,19 @@ function CheckoutInner() {
         </p>
         <h1 className="text-2xl font-bold" style={{ color: "#0a2e30" }}>Checkout</h1>
       </div>
+
+      {isGuest === true && (
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-teal-100 bg-teal-50 px-5 py-4">
+          <span className="text-lg">👤</span>
+          <div className="flex-1 text-sm text-teal-800">
+            <span className="font-semibold">Have an account?</span>{" "}
+            <Link href={`/login?redirect=/shop/checkout`} className="underline font-semibold" style={{ color: "#00b096" }}>
+              Sign in
+            </Link>{" "}
+            to auto-fill your details and track your orders.
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit}>
         <div className="grid gap-8 lg:grid-cols-3">

@@ -1,22 +1,24 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/shop/cart-context";
 import { formatPesewas } from "@/lib/shop/money";
+import { createClient } from "@/lib/supabase";
 
 function SuccessInner() {
   const searchParams = useSearchParams();
   const { clear } = useCart();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const ref   = searchParams.get("ref")   ?? "";
   const name  = searchParams.get("name")  ?? "";
   const total = Number(searchParams.get("total") ?? "0");
 
-  // Clear the cart now that the order is paid
   useEffect(() => {
     clear();
+    createClient().auth.getUser().then(({ data: { user } }) => setIsLoggedIn(!!user));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -70,6 +72,15 @@ function SuccessInner() {
         >
           Continue shopping
         </Link>
+        {isLoggedIn && (
+          <Link
+            href="/shop/orders"
+            className="rounded-2xl border px-7 py-3 text-sm font-semibold transition hover:opacity-90"
+            style={{ borderColor: "#00b096", color: "#00b096" }}
+          >
+            View my orders
+          </Link>
+        )}
         <Link
           href="/"
           className="rounded-2xl border border-gray-200 px-7 py-3 text-sm font-semibold text-gray-600 transition hover:border-gray-400"
